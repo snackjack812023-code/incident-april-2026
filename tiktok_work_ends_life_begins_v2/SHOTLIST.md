@@ -1,6 +1,8 @@
-# Work Ends. Life Begins. — v2 shot list (AI video)
+# Work Ends. Life Begins. — v2.1 shot list (AI video)
 
 ทุกช็อตเป็นวิดีโอที่สร้างด้วย AI แบบ image-to-video (ตัวละครขยับจริง ไม่ใช่ภาพนิ่งที่ขยับกล้อง)
+
+ช็อตที่ถอดรหัสภาพด้วยตัวถอดรหัสเต็มของโมเดล (Wan VAE) แทนตัวถอดรหัสแบบเร็ว เพื่อไม่ให้ภาพซ้อน/เบลอเป็นจังหวะ: V01, V15
 
 | ช็อต | เวลาในคลิป | ยาว | ฉาก | การเคลื่อนไหวที่วางไว้ | สิ่งที่เห็นในเทคที่ใช้ | ความยาวที่สร้าง | เทค (seed) | speed |
 |---|---|---|---|---|---|---|---|---|
@@ -19,7 +21,7 @@
 | V13 | 44.55–49.00 | 4.45 s | S5 | กล้องเคลื่อนเข้าหาโต๊ะว่างริมหน้าต่าง จอคอมค่อย ๆ ดับ (ไม่มีคน) | เทค V13C: กล้องค่อย ๆ เคลื่อนเข้าหาโต๊ะริมหน้าต่าง เก้าอี้ว่าง ไฟรถวิ่งผ่านนอกกระจก จอคอมยังเปิดอยู่ (ไม่ได้ค่อย ๆ ดับตามแผน) | 121 fr (5.04 s) | V13C s42 | 1.000 |
 | V14 | 49.00–52.15 | 3.15 s | S6 | มือหยิบโทรศัพท์ขึ้นมา คว่ำหน้าจอลงบนโต๊ะ ดันไปข้าง ๆ แล้วชักมือออก | มือที่ใส่นาฬิกาสีดำหยิบโทรศัพท์ขึ้นจากโต๊ะแล้วนำออกไป เหลือโต๊ะอาหารกับเทียน (ไม่ได้คว่ำจอ) | 85 fr (3.54 s) | s7 | 0.998 |
 | V14B | 52.15–55.25 | 3.10 s | S6 | ถอนหายใจโล่ง ยิ้มเล็ก ๆ คลายแขน ดันเก้าอี้ แล้วลุกขึ้นยืนจากโต๊ะ หันไปหาครอบครัว | ตามแผน | 85 fr (3.54 s) | s42 | 1.000 |
-| V15 | 55.25–58.25 | 3.00 s | S6 | หัวเราะกับภรรยาและลูก ลูกเล่าเรื่องทำท่าทาง ภรรยาแตะแขน เขาเอนเข้าหาลูก | ตามแผน | 81 fr (3.38 s) | s42 | 1.000 |
+| V15 | 55.25–58.25 | 3.00 s | S6 | หัวเราะกับภรรยาและลูก ลูกเล่าเรื่องและขยับมือ เขาเอนเข้าหาลูกแล้วพยักหน้า ภรรยาหัวเราะตาม | เทค V15N บนภาพเริ่มต้นใหม่ F2N: พ่อหัวเราะแล้วเอนตัวเข้าหาลูก ลูกหัวเราะและขยับมือไปมา ภรรยาหัวเราะอยู่ด้านหลังลูก (มีชามข้าวอยู่มุมซ้ายล่าง) | 81 fr (3.38 s) | V15N s42 | 1.000 |
 | V16 | 58.25–61.30 | 3.05 s | S7 | บนโซฟา อ่านนิทานกับลูก ลูกชี้หน้าหนังสือ เงยหน้ามองพ่อ เขายิ้ม ขยับตัวเข้าหาลูก พลิกหน้า | ตามแผน | 121 fr (5.04 s) | s42 | 1.000 |
 | V17 | 61.30–65.74 | 4.44 s | S7 | ระเบียงตอนกลางคืน ยืนที่ราวกับภรรยา โอบไหล่ ภรรยาซบ ลมพัดผมเบา ๆ | ตามแผน | 121 fr (5.04 s) | s42 | 1.000 |
 
@@ -85,9 +87,9 @@
 
 > Medium shot at the dinner table in warm lamp light. A young Thai man in a light blue shirt sits with his arms folded on the wooden table. He lets out a long relieved breath and his face softens into a small smile, he unfolds his arms, puts both hands on the table, pushes his chair back and stands up from the table, the camera tilting up with him as he rises, and he turns toward his family. Natural body motion and weight shift, realistic hands, cinematic live-action footage.
 
-**V15** — หัวเราะกับภรรยาและลูก ลูกเล่าเรื่องทำท่าทาง ภรรยาแตะแขน เขาเอนเข้าหาลูก
+**V15** (V15N) — หัวเราะกับภรรยาและลูก ลูกเล่าเรื่องและขยับมือ เขาเอนเข้าหาลูกแล้วพยักหน้า ภรรยาหัวเราะตาม
 
-> Warm family dinner, handheld. A young Thai father laughs genuinely with his wife and their 6-year-old daughter at the dinner table. The girl giggles and gestures with her hands while telling a story, the wife laughs and touches his arm, he leans closer to his daughter, smiling. Natural laughter with real facial movement and breathing, warm amber light, live-action footage.
+> Warm family dinner, handheld. A young Thai father in a light blue shirt sits at the dinner table beside his 6-year-old daughter in a yellow t-shirt, with his wife sitting just behind her. The girl giggles and tells a story, moving one hand as she talks; the father laughs genuinely, leans toward her and nods; the wife laughs along, her shoulders shaking. Natural laughter with real facial movement, blinking and breathing, warm amber light, live-action footage.
 
 **V16** — บนโซฟา อ่านนิทานกับลูก ลูกชี้หน้าหนังสือ เงยหน้ามองพ่อ เขายิ้ม ขยับตัวเข้าหาลูก พลิกหน้า
 
