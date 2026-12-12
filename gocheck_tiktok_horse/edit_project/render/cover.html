@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:K;src:url(../fonts/Kanit-Bold.ttf);font-weight:700}
+@font-face{font-family:K;src:url(../fonts/Kanit-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:K;src:url(../fonts/Kanit-Black.ttf);font-weight:900}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#bgw{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+#bg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:700px 1000px;transform:scale(1.08)}
+#shade{position:absolute;left:0;top:0;width:1080px;height:1920px;
+  background:linear-gradient(180deg,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 32%,rgba(0,0,0,0) 64%,rgba(0,0,0,.42) 100%)}
+.abs{position:absolute}
+.stroke{-webkit-text-stroke:var(--sw,14px) #000;paint-order:stroke fill}
+.emoji{font-family:'Noto Color Emoji';-webkit-text-stroke:0;font-weight:400}
+#h1{left:540px;top:262px;transform:translateX(-50%);white-space:nowrap;font:900 116px/1.08 K;letter-spacing:2px;color:#fff;--sw:17px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+#vs{display:inline-block;margin-left:24px;vertical-align:16px;padding:0 24px;height:104px;line-height:106px;border-radius:26px;font:italic 900 74px K;letter-spacing:0;
+  background:linear-gradient(135deg,#FF2D55,#FF7A00);border:7px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 34px rgba(255,80,40,.7);-webkit-text-stroke:0;color:#fff;transform:rotate(-8deg)}
+#h2{left:540px;top:390px;transform:translateX(-50%);white-space:nowrap;font:900 138px/1.08 K;color:#FFE14D;--sw:19px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+#h3{left:540px;top:568px;transform:translateX(-50%);white-space:nowrap}
+#h3 .rib{display:inline-block;padding:4px 38px 12px;background:linear-gradient(90deg,#D90F2A,#FF3B4E);transform:skewX(-9deg);border-radius:14px;border:5px solid #fff;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+#h3 .rib span{display:inline-block;transform:skewX(9deg);font:800 68px/1.15 K;color:#fff}
+#htag{left:830px;top:800px;transform:translate(-50%,-50%) rotate(5deg);white-space:nowrap;padding:6px 24px 12px;background:#fff;color:#111;border:5px solid #111;border-radius:22px;text-align:center;
+  box-shadow:0 8px 0 rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.35)}
+#htag .l1{font:900 46px/1.15 K}
+#htag .l2{font:800 42px/1.15 K}
+#htag .l2 b{font-weight:900;color:#E0123A}
+#htag .chk{position:absolute;left:-26px;top:-26px;width:58px;height:58px;border-radius:50%;background:#16C45A;border:5px solid #fff;color:#fff;font:900 36px/46px K;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+#ring{left:360px;top:1380px;width:190px;height:262px;border-radius:44px;border:8px solid #FFE14D;box-shadow:0 0 0 6px rgba(0,0,0,.35),0 0 40px rgba(255,225,77,.85),inset 0 0 26px rgba(255,225,77,.45)}
+#tag{left:600px;top:1418px;white-space:nowrap;transform:rotate(-3deg);padding:8px 24px 14px;border-radius:22px;background:#fff;border:5px solid #111;color:#111;box-shadow:0 9px 0 rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.35);text-align:center}
+#tag .t2{display:flex;align-items:center;gap:10px}
+#tag .t3{font:800 32px/1.2 K;color:#333;margin-top:8px}
+#arrow{left:540px;top:1468px;width:70px;height:60px}
+.cp{padding:2px 18px 6px;border-radius:999px;font:900 40px/1.15 K;color:#fff;border:3px solid #111}
+.cp.off{background:linear-gradient(135deg,#FF4757,#C8102E)}
+.cp.on{background:linear-gradient(135deg,#3BF07F,#0E9F49)}
+.cp .ci{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0 8px 0 -8px;border-radius:50%;background:#fff;font-size:26px;vertical-align:-4px}
+#cvs{font:italic 900 36px K;color:#111}
+</style></head><body>
+<div id="bgw"><img id="bg" src="../work/cover_bg_28.40.jpg"></div>
+<div id="shade"></div>
+<div id="h1" class="abs stroke">GOCHECK<span id="vs">VS</span></div>
+<div id="h2" class="abs stroke">เสียงลมทะเล</div>
+<div id="h3" class="abs"><div class="rib"><span>ไมค์ตัวนี้จะเอาอยู่ไหม?</span></div></div>
+<div id="htag" class="abs"><div class="chk">✓</div><div class="l1">ม้าจริงนะครับ</div><div class="l2">ไม่ใช่ <b>AI</b> <span class="emoji">😂</span></div></div>
+<div id="ring" class="abs"></div>
+<svg id="arrow" class="abs" viewBox="0 0 80 70"><path d="M74 10 C50 14 30 26 14 52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))"/><path d="M6 36 L12 60 L36 52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div id="tag" class="abs"><div class="t2"><div class="cp off"><span class="ci emoji">❌</span>ปิด</div><div id="cvs">VS</div><div class="cp on"><span class="ci emoji">✅</span>เปิด</div></div><div class="t3">โหมดตัดเสียงรบกวน</div></div>
+</body></html>

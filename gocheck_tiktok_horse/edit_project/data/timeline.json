@@ -1,0 +1,106 @@
+{
+ "segments": [
+  {
+   "name": "hook1",
+   "src_in": 2.9166666666666665,
+   "src_out": 4.791666666666666,
+   "kind": "hook",
+   "protected": false,
+   "out_f0": 0,
+   "out_f1": 45,
+   "out_t0": 0.0,
+   "out_t1": 1.875
+  },
+  {
+   "name": "hook2",
+   "src_in": 5.625,
+   "src_out": 8.291666666666666,
+   "kind": "hook",
+   "protected": false,
+   "out_f0": 45,
+   "out_f1": 109,
+   "out_t0": 1.875,
+   "out_t1": 4.541666666666667
+  },
+  {
+   "name": "hook3",
+   "src_in": 9.333333333333334,
+   "src_out": 11.041666666666668,
+   "kind": "hook",
+   "protected": false,
+   "out_f0": 109,
+   "out_f1": 150,
+   "out_t0": 4.541666666666667,
+   "out_t1": 6.25
+  },
+  {
+   "name": "test",
+   "src_in": 12.416666666666666,
+   "src_out": 24.0,
+   "kind": "test",
+   "protected": true,
+   "out_f0": 150,
+   "out_f1": 428,
+   "out_t0": 6.25,
+   "out_t1": 17.833333333333332
+  },
+  {
+   "name": "cmpOff1",
+   "src_in": 12.458333333333334,
+   "src_out": 14.0,
+   "kind": "cmp_off",
+   "protected": true,
+   "out_f0": 428,
+   "out_f1": 465,
+   "out_t0": 17.833333333333332,
+   "out_t1": 19.375
+  },
+  {
+   "name": "cmpOn1",
+   "src_in": 18.083333333333332,
+   "src_out": 20.0,
+   "kind": "cmp_on",
+   "protected": true,
+   "out_f0": 465,
+   "out_f1": 511,
+   "out_t0": 19.375,
+   "out_t1": 21.291666666666668
+  },
+  {
+   "name": "cmpOff2",
+   "src_in": 14.583333333333334,
+   "src_out": 15.916666666666668,
+   "kind": "cmp_off",
+   "protected": true,
+   "out_f0": 511,
+   "out_f1": 543,
+   "out_t0": 21.291666666666668,
+   "out_t1": 22.625
+  },
+  {
+   "name": "cmpOn2",
+   "src_in": 20.041666666666668,
+   "src_out": 21.333333333333336,
+   "kind": "cmp_on",
+   "protected": true,
+   "out_f0": 543,
+   "out_f1": 574,
+   "out_t0": 22.625,
+   "out_t1": 23.916666666666668
+  },
+  {
+   "name": "close",
+   "src_in": 24.416666666666668,
+   "src_out": 29.916666666666668,
+   "kind": "close",
+   "protected": false,
+   "out_f0": 574,
+   "out_f1": 706,
+   "out_t0": 23.916666666666668,
+   "out_t1": 29.416666666666668
+  }
+ ],
+ "total_frames": 706,
+ "duration": 29.416666666666668,
+ "nc_switch_out": 11.083333333333334
+}
