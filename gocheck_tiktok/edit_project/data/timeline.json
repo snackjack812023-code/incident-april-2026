@@ -1,0 +1,117 @@
+{
+ "segments": [
+  {
+   "name": "hook1",
+   "src_in": 1.1,
+   "src_out": 4.233333333333333,
+   "kind": "hook",
+   "protected": false,
+   "out_f0": 0,
+   "out_f1": 94,
+   "out_t0": 0.0,
+   "out_t1": 3.1333333333333333
+  },
+  {
+   "name": "hook2",
+   "src_in": 4.46,
+   "src_out": 6.426666666666667,
+   "kind": "hook",
+   "protected": false,
+   "out_f0": 94,
+   "out_f1": 153,
+   "out_t0": 3.1333333333333333,
+   "out_t1": 5.1
+  },
+  {
+   "name": "test",
+   "src_in": 8.45,
+   "src_out": 22.65,
+   "kind": "test",
+   "protected": true,
+   "out_f0": 153,
+   "out_f1": 579,
+   "out_t0": 5.1,
+   "out_t1": 19.3
+  },
+  {
+   "name": "cmpOff1",
+   "src_in": 8.52,
+   "src_out": 9.82,
+   "kind": "cmp_off",
+   "protected": true,
+   "out_f0": 579,
+   "out_f1": 618,
+   "out_t0": 19.3,
+   "out_t1": 20.6
+  },
+  {
+   "name": "cmpOn1",
+   "src_in": 16.28,
+   "src_out": 17.813333333333336,
+   "kind": "cmp_on",
+   "protected": true,
+   "out_f0": 618,
+   "out_f1": 664,
+   "out_t0": 20.6,
+   "out_t1": 22.133333333333333
+  },
+  {
+   "name": "cmpOff2",
+   "src_in": 12.5,
+   "src_out": 13.7,
+   "kind": "cmp_off",
+   "protected": true,
+   "out_f0": 664,
+   "out_f1": 700,
+   "out_t0": 22.133333333333333,
+   "out_t1": 23.333333333333332
+  },
+  {
+   "name": "cmpOn2",
+   "src_in": 19.4,
+   "src_out": 20.599999999999998,
+   "kind": "cmp_on",
+   "protected": true,
+   "out_f0": 700,
+   "out_f1": 736,
+   "out_t0": 23.333333333333332,
+   "out_t1": 24.533333333333335
+  },
+  {
+   "name": "close1",
+   "src_in": 23.08,
+   "src_out": 26.68,
+   "kind": "close",
+   "protected": false,
+   "out_f0": 736,
+   "out_f1": 844,
+   "out_t0": 24.533333333333335,
+   "out_t1": 28.133333333333333
+  },
+  {
+   "name": "close2",
+   "src_in": 26.98,
+   "src_out": 28.213333333333335,
+   "kind": "close",
+   "protected": false,
+   "out_f0": 844,
+   "out_f1": 881,
+   "out_t0": 28.133333333333333,
+   "out_t1": 29.366666666666667
+  },
+  {
+   "name": "close3",
+   "src_in": 28.52,
+   "src_out": 32.88666666666666,
+   "kind": "close",
+   "protected": false,
+   "out_f0": 881,
+   "out_f1": 1012,
+   "out_t0": 29.366666666666667,
+   "out_t1": 33.733333333333334
+  }
+ ],
+ "total_frames": 1012,
+ "duration": 33.733333333333334,
+ "nc_switch_out": 12.200000000000001
+}
