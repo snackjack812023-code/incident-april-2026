@@ -1,0 +1,14 @@
+B01: face in 43/43 frames (width 262-287 px) | blinks at - | eye-closed max 0.62 | jawOpen 0.00-0.19 | yaw -18..-6 deg
+B02: face in 42/42 frames (width 410-446 px) | blinks at ['1.87'] | eye-closed max 0.51 | jawOpen 0.00-0.01 | yaw +18..+45 deg
+B03: face in 42/42 frames (width 310-331 px) | blinks at ['3.67'] | eye-closed max 0.45 | jawOpen 0.00-0.17 | yaw -39..-29 deg
+B04: face in 42/42 frames (width 333-382 px) | blinks at - | eye-closed max 0.34 | jawOpen 0.00-0.02 | yaw +25..+43 deg
+B05: face in 42/42 frames (width 256-276 px) | blinks at ['5.97'] | eye-closed max 0.66 | jawOpen 0.00-0.02 | yaw -26..-17 deg
+B06: face in 1/43 frames (width 300-300 px) | blinks at - | eye-closed max 0.01 | jawOpen 0.03-0.03 | yaw +8..+8 deg
+B07: face in 42/42 frames (width 381-397 px) | blinks at - | eye-closed max 0.41 | jawOpen 0.00-0.01 | yaw -39..-31 deg
+A01: face in 64/66 frames (width 224-253 px) | blinks at - | eye-closed max 0.15 | jawOpen 0.00-0.00 | yaw -14..-5 deg
+A02: face in 66/66 frames (width 204-240 px) | blinks at - | eye-closed max 0.72 | jawOpen 0.00-0.05 | yaw -35..+25 deg
+A04: face in 20/24 frames (width 195-200 px) | blinks at - | eye-closed max 0.39 | jawOpen 0.00-0.02 | yaw -6..+8 deg
+A05: face in 26/54 frames (width 196-242 px) | blinks at ['19.87'] | eye-closed max 0.68 | jawOpen 0.00-0.36 | yaw +2..+58 deg
+D01: no face found in 59 frames
+D1B: face in 27/60 frames (width 211-275 px) | blinks at ['23.23'] | eye-closed max 0.70 | jawOpen 0.00-0.12 | yaw +16..+65 deg
+D02: face in 35/37 frames (width 228-273 px) | blinks at - | eye-closed max 0.25 | jawOpen 0.00-0.01 | yaw +18..+73 deg
