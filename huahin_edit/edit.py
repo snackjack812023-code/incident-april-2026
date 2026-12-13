@@ -123,7 +123,10 @@ def prep(i):
              "-vf", f"vidstabdetect=shakiness=6:accuracy=15:result={trf}", "-f", "null", "-"])
         chain.append(f"vidstabtransform=input={trf}:smoothing=18:optzoom=1:interpol=bicubic")
     chain.append(GRADES[s["g"]])
-    chain.append(f"minterpolate=fps={interp_fps(i)}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff")
+    if s.get("interp") == "blend":  # static shots / small bright subjects: avoid block artifacts
+        chain.append(f"framerate=fps={interp_fps(i)}")
+    else:
+        chain.append(f"minterpolate=fps={interp_fps(i)}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff")
     chain.append(f"scale={SW}:{SH}")
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ss:.3f}", "-t", f"{dur:.3f}", "-i", SRC, "-an",
          "-vf", ",".join(chain), "-c:v", "libx264", "-preset", "veryfast", "-crf", "8", "-pix_fmt", "yuv444p", out])

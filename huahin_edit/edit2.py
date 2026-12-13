@@ -18,7 +18,7 @@ ease = E.ease
 E.GRADES["vintage"] = ("hqdn3d=2.5:2:6:6,eq=contrast=1.03:saturation=0.8:gamma=1.02,"
                        "colorbalance=rs=0.06:gs=0.02:bs=-0.07:rm=0.05:gm=0.01:bm=-0.05:rh=0.03:bh=-0.05,"
                        "curves=all='0/0.08 0.25/0.24 0.75/0.74 1/0.93'")
-E.GRADES["sunrise"] = ("eq=contrast=1.05:saturation=1.15,colorbalance=rs=0.03:bs=-0.03:rm=0.045:bm=-0.04:rh=0.02:bh=-0.03,"
+E.GRADES["sunrise"] = ("eq=contrast=1.05:saturation=1.06:gamma=1.07:brightness=0.015,colorbalance=rs=0.03:bs=-0.03:rm=0.045:gm=-0.01:bm=-0.04:rh=0.06:gh=-0.025:bh=-0.04,"
                        "curves=all='0/0.02 0.3/0.28 0.7/0.72 1/0.98'")
 
 S = dict  # shorthand
@@ -46,8 +46,8 @@ E.SHOTS[:] = [
     S(n="st_w", slot=(43.5, 46), src=(39.52, 41.6), w=[1, 1], z=(1.0, 1.1), c=((.5, .5), (.5, .48)), g="vintage", tin=("fade", 0.5)),
     S(n="st_c", slot=(46, 48.5), src=(41.6, 43.5), w=[1, 1], z=(1.65, 1.78), c=((.5, .47), (.5, .47)), g="vintage", tin=None),
     # 48.5-60 sunrise at the hotel: slow, calm
-    S(n="sun_w", slot=(48.5, 53.5), src=(48.45, 52.7), w=[1, 1], z=(1.2, 1.12), c=((.45, .5), (.5, .5)), g="sunrise", tin=("warm", 1.0)),
-    S(n="sun_c", slot=(53.5, 60), src=(52.7, 59.7), w=[1, 1], z=(1.45, 1.75), c=((.68, .5), (.74, .5)), g="sunrise", tin=("fade", 1.0)),
+    S(n="sun_w", slot=(48.5, 53.5), src=(48.45, 52.7), w=[1, 1], z=(1.2, 1.12), c=((.42, .46), (.45, .45)), g="sunrise", interp="blend", tin=("warm", 1.0)),
+    S(n="sun_c", slot=(53.5, 60), src=(52.7, 59.7), w=[1.7, 1.3, 0.6, 0.5], z=(1.55, 1.85), c=((.70, .43), (.75, .45)), g="sunrise", interp="blend", tin=("fade", 1.0)),
 ]
 E.AMB_DB.update({"pool": -34, "bike1": -40, "bike2": -40, "bike3": -40, "kt_lamps": -26, "kt_swing_w": -26,
                  "kt_swing_c": -26, "kt_swing_top": -26, "kt_hill_w": -26, "kt_hill_c": -26, "horse": -29,
@@ -149,7 +149,7 @@ class Title:
         return frame
 
 
-FINAL_FADE = (56.4, 60.0)
+FINAL_FADE = (57.6, 60.0)
 
 
 def stage2(out_path):
