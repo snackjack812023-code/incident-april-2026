@@ -186,11 +186,15 @@ FREEZE_SRC = 16.9
 def render(t):
     if t < 3.5:                                   # A: "epic ocean" (crop on open sea/horizon)
         u = t / 3.5
-        img = src_img(1.6 + t * 0.8)
-        fr = grade(crop(img, 2.3 + 0.3 * ease(u), 0.5, 0.275 - 0.01 * u), "epic") * VIG
+        st = 1.6 + t * 0.8
+        px, py = track(st)
+        z = 1.8 + 0.22 * ease(u)                  # slow push-in on the diver
+        bh = SH / z
+        cy = (0.765 * SH - bh / 2) / SH           # crop stops above the sand line: depth stays a secret
+        fr = grade(crop(src_img(st), z, px + 0.02, cy), "epic") * VIG
         fr = letterbox(fr, 1.0)
-        fr = doc_caption(fr, "c1a", t, 0.3, 3.45, 1380)
-        fr = doc_caption(fr, "c1b", t, 1.95, 3.45, 1480)
+        fr = doc_caption(fr, "c1a", t, 0.3, 3.45, 560)
+        fr = doc_caption(fr, "c1b", t, 1.95, 3.45, 660)
     elif t < 7.5:                                 # B: slow-motion mystery close-up
         st = 0.25 + (t - 3.5) * 0.4
         px, py = track(st)
