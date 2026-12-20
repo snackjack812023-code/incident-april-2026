@@ -1,0 +1,62 @@
+{
+ "rows": 3853086,
+ "first_utc": "2015-01-01 23:01:00+00:00",
+ "last_utc": "2026-01-09 21:58:00+00:00",
+ "duplicate_timestamps": 420,
+ "unsorted_steps": 7,
+ "ohlc_violations": 0,
+ "spikes_gt_2pct_within_5min": 2,
+ "gaps_gt_30min_total": 3409,
+ "gaps_weekend_or_holiday": 583,
+ "gaps_daily_break": 2191,
+ "gaps_unexpected": 635,
+ "bars_per_year": {
+  "2015": 351666,
+  "2016": 353415,
+  "2017": 352360,
+  "2018": 353778,
+  "2019": 352628,
+  "2020": 354291,
+  "2021": 353386,
+  "2022": 354568,
+  "2023": 308752,
+  "2024": 355592,
+  "2025": 353951,
+  "2026": 8279
+ },
+ "source_files": [
+  "DAT_MT_XAUUSD_M1_2015.csv",
+  "DAT_MT_XAUUSD_M1_2016.csv",
+  "DAT_MT_XAUUSD_M1_2017.csv",
+  "DAT_MT_XAUUSD_M1_2018.csv",
+  "DAT_MT_XAUUSD_M1_2019.csv",
+  "DAT_MT_XAUUSD_M1_2020.csv",
+  "DAT_MT_XAUUSD_M1_2021.csv",
+  "DAT_MT_XAUUSD_M1_2022.csv",
+  "DAT_MT_XAUUSD_M1_2023.csv",
+  "DAT_MT_XAUUSD_M1_2024.csv",
+  "DAT_MT_XAUUSD_M1_2025.csv",
+  "DAT_MT_XAUUSD_M1_202601.csv"
+ ],
+ "M5_bars": 771924,
+ "M15_bars": 257505,
+ "H1_bars": 64582,
+ "D1_bars": 2845,
+ "cross_check_kaggle_h1": {
+  "kaggle_rows": 121823,
+  "kaggle_first": "2004-06-11 07:00:00",
+  "kaggle_last": "2025-09-30 19:00:00",
+  "months_compared": 127,
+  "offset_hours_distribution": {
+   "1": 1,
+   "2": 126
+  },
+  "median_abs_close_diff_usd": 0.07,
+  "p95_monthly_median_abs_diff_usd": 0.184,
+  "median_abs_close_diff_bps": 0.46,
+  "worst_month": "2020-04",
+  "worst_month_diff_bps": 1.11,
+  "hourly_log_return_correlation": 0.9621,
+  "note": "Per-month best offset absorbs broker-time DST shifts; small differences are expected between feeds (bid vs mid, broker liquidity)."
+ }
+}

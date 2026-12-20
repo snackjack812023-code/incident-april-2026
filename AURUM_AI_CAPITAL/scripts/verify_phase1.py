@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AURUM AI CAPITAL - Phase 1 verification script.
+"""AURUM AI CAPITAL - Phase 1 verification script (V2.0 blueprint).
 
 Standard library only. Requires Python 3.11 or newer (tomllib).
 It connects to nothing: no network, no MetaTrader 5, no AI provider, no trading account.
@@ -8,15 +8,16 @@ Checks
   V-01  Required files exist and are not empty ......................... AC-P1-01
   V-02  Document control headers (ID, version, status) ................. AC-P1-01
   V-03  Required sections and identifiers in each document ............ AC-P1-01
-  V-04  TP-01..TP-29 traceability: policy, config file, test matrix .... AC-P1-03
-  V-05  Trading policy values match the CEO mandate .................... AC-P1-02
+  V-04  TP-01..TP-36 and RMP-01..RMP-20 traceability ................... AC-P1-03
+  V-05  Trading policy values match the CEO mandate V2.0 ............... AC-P1-02
   V-06  .env.example: placeholders only, safe defaults (TC-ENV-001) .... AC-P1-04
-  V-07  .gitignore excludes secrets and runtime data ................... AC-P1-04
+  V-07  .gitignore excludes secrets, runtime data and research inputs .. AC-P1-04
   V-08  No secrets or e-mail addresses in project files ................ AC-P1-04
   V-09  Relative Markdown links resolve ................................ AC-P1-01
   V-10  No MetaTrader5 import and no order functions in code ........... AC-P1-06
   V-11  Schema DDL compiles (STRICT tables, integrity, foreign keys) ... AC-P1-05
-  V-12  Database integrity tests TC-DB-001..TC-DB-015 .................. AC-P1-05
+  V-12  Database integrity tests TC-DB-001..TC-DB-019 .................. AC-P1-05
+  V-13  Feasibility-study headline figures match the result files ...... AC-P1-07
 
 Usage:  python scripts/verify_phase1.py [--verbose]
 Exit:   0 = all checks passed, 1 = at least one check failed, 2 = unsupported Python.
@@ -25,7 +26,9 @@ Exit:   0 = all checks passed, 1 = at least one check failed, 2 = unsupported Py
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import re
 import sqlite3
@@ -103,7 +106,29 @@ REQUIRED_FILES = [
     "docs/DEVELOPMENT_ROADMAP.md",
     "docs/SECURITY_POLICY.md",
     "docs/TEST_PLAN.md",
+    "docs/RISK_MANAGEMENT_POLICY.md",
+    "docs/TRADING_STRATEGY.md",
+    "docs/FINANCIAL_PLAN.md",
     "docs/reports/PHASE_1_COMPLETION_REPORT.md",
+    "docs/reports/REVISED_PROJECT_BLUEPRINT_V2.md",
+    "docs/reports/REPOSITORY_SECURITY_AUDIT_2026-12-20.md",
+    "research/README.md",
+    "research/PROTOCOL.md",
+    "research/FEASIBILITY_STUDY.md",
+    "research/data_prep.py",
+    "research/backtest_baselines.py",
+    "research/monte_carlo.py",
+    "research/summarize_results.py",
+    "research/results/data_quality.json",
+    "research/results/volatility_spreads.json",
+    "research/results/baseline_backtests.json",
+    "research/results/mc_meta.json",
+    "research/results/mc_parametric_grid.csv",
+    "research/results/mc_bootstrap.csv",
+    "research/results/mc_required_edge.csv",
+    "research/results/mc_sensitivities.csv",
+    "research/results/mc_alternatives.csv",
+    "research/results/feasibility_summary.json",
     "scripts/verify_phase1.py",
 ]
 
@@ -132,7 +157,14 @@ DOC_IDS = {
     "docs/DEVELOPMENT_ROADMAP.md": "AURUM-DOC-006",
     "docs/SECURITY_POLICY.md": "AURUM-DOC-007",
     "docs/TEST_PLAN.md": "AURUM-DOC-008",
+    "docs/RISK_MANAGEMENT_POLICY.md": "AURUM-DOC-009",
+    "docs/TRADING_STRATEGY.md": "AURUM-DOC-010",
+    "docs/FINANCIAL_PLAN.md": "AURUM-DOC-011",
+    "research/PROTOCOL.md": "AURUM-RES-001",
+    "research/FEASIBILITY_STUDY.md": "AURUM-RES-002",
     "docs/reports/PHASE_1_COMPLETION_REPORT.md": "AURUM-RPT-P1",
+    "docs/reports/REVISED_PROJECT_BLUEPRINT_V2.md": "AURUM-RPT-V2",
+    "docs/reports/REPOSITORY_SECURITY_AUDIT_2026-12-20.md": "AURUM-RPT-SEC",
 }
 
 
@@ -164,27 +196,43 @@ AC_COUNTS = {1: 8, 2: 14, 3: 10, 4: 9, 5: 8, 6: 11, 7: 9, 8: 8, 9: 7}
 
 REQUIRED_CONTENT: dict[str, list[str]] = {
     "docs/PROJECT_CHARTER.md": ["## 4. Feasibility", "### 4.2", "### 5.2 Out of scope", "### 7.2 Phase-gate process",
-                                "## 13. Top Risks", "## 15. Approval"],
-    "docs/COMPANY_POLICY.md": ids("TP-", 1, 29) + ids("NT-", 1, 20) + ids("AP-", 1, 12) + ids("FP-", 1, 6)
+                                "### 7.3", "## 13. Top Risks", "## 15. Approval", "research target"],
+    "docs/COMPANY_POLICY.md": ids("TP-", 1, 36) + ids("NT-", 1, 27) + ids("AP-", 1, 14) + ids("FP-", 1, 9)
     + ids("DP-", 1, 7) + ["## 8. Emergency Stop Policy", "## 12. Policy Change Management"],
-    "docs/SYSTEM_ARCHITECTURE.md": ids("ADR-", 1, 14, 3) + ids("RC-", 1, 22) + ids("RM-", 1, 3) + ids("F-", 1, 18)
-    + ids("Q", 1, 8, 1) + ["## 7. Risk Management Engine", "### 8.2 Duplicate-order prevention",
-                           "### 12.2 Structured outputs and validation", "### 12.5 Budget enforcement",
-                           "### 16.1 Emergency Stop mechanics", "### 16.2 Fail-safe matrix"],
-    "docs/AGENT_ROLES.md": [f"| AG-{n:02d} | {name}" for n, name in enumerate(AGENTS, start=1)],
-    "docs/DATABASE_SCHEMA.md": ["```sql", "## 5. Integrity Rules Enforced by the Database"],
+    "docs/SYSTEM_ARCHITECTURE.md": ids("ADR-", 1, 18, 3) + ids("RC-", 1, 28) + ids("RM-", 1, 3) + ids("F-", 1, 18)
+    + ids("Q", 1, 10, 1) + ["## 7. Risk Management Engine", "### 8.2 Duplicate-order prevention",
+                            "### 12.2 Structured outputs and validation", "### 12.5 Budget enforcement",
+                            "### 12.7 Event-driven invocation and response cache",
+                            "### 16.1 Emergency Stop mechanics", "### 16.2 Fail-safe matrix"],
+    "docs/AGENT_ROLES.md": [f"| AG-{n:02d} | {name}" for n, name in enumerate(AGENTS, start=1)]
+    + ids("U", 1, 12, 1),
+    "docs/DATABASE_SCHEMA.md": ["```sql", "## 5. Integrity Rules Enforced by the Database", "risk_experiments",
+                                "ai_response_cache"],
     "docs/DEVELOPMENT_ROADMAP.md": [f"### Phase {n} " for n in range(1, 10)]
     + [ac for phase, count in AC_COUNTS.items() for ac in ids(f"AC-P{phase}-", 1, count)]
     + ["Acceptance criterion", "## 4. Global Definition of Done"],
     "docs/SECURITY_POLICY.md": ["## 5. Secrets Management", "## 9. Host Hardening Checklist",
+                                "### 10.4 Repository visibility and security audit",
                                 "### 11.5 Live-trading multi-key arming", "## 15. Incident Response"]
     + ids("SM-", 1, 12) + ids("IAM-", 1, 10) + ids("H-", 1, 18) + ids("PB-", 1, 9) + ids("T-", 1, 17)
     + ids("LLM", 1, 10) + ["K1 ", "K2 ", "K3 ", "K4 ", "K5 "],
     "docs/TEST_PLAN.md": ["## 7. Coverage and Quality Gates", "## 8. Policy-to-Test Traceability Matrix",
-                          "## 10. Fault-Injection Matrix"]
-    + ids("TC-FI-", 1, 18, 3) + ids("TC-DB-", 1, 15, 3) + ids("F-", 1, 18) + ids("P-RISK-", 1, 6),
-    "docs/reports/PHASE_1_COMPLETION_REPORT.md": ids("AC-P1-", 1, 8),
-    "README.md": ["DEMO ONLY", "verify_phase1.py"],
+                          "### 8.4 Risk-management tests", "## 10. Fault-Injection Matrix"]
+    + ids("TC-FI-", 1, 18, 3) + ids("TC-DB-", 1, 19, 3) + ids("F-", 1, 18) + ids("P-RISK-", 1, 10)
+    + ids("TC-RMP-", 1, 20, 3),
+    "docs/RISK_MANAGEMENT_POLICY.md": [f"### {rule} " for rule in ids("RMP-", 1, 19)]
+    + ["(RMP-20, TP-36)", "Scope lock", "Conservative", "Extreme Research"],
+    "docs/TRADING_STRATEGY.md": ["## 5. Multi-Session Trading Engine", "## 6. Baseline Research Results",
+                                 "## 7. Implications for Phase 5 Strategy Research"],
+    "docs/FINANCIAL_PLAN.md": ["## 3. The Research Target", "### 5.2 AI budget", "## 6. Re-framed Goals for CEO Decision",
+                               "## 7. Capital Policy", "Research target, not a forecast"],
+    "research/PROTOCOL.md": ["Pre-registered"],
+    "research/FEASIBILITY_STUDY.md": ["## 1. Summary", "## 4. Backtest Results", "## 5. Monte Carlo Results",
+                                      "## 7. Limitations", "## 8. Conclusions", "10,000"],
+    "docs/reports/PHASE_1_COMPLETION_REPORT.md": ids("AC-P1-", 1, 8) + ["REVISED_PROJECT_BLUEPRINT_V2.md"],
+    "docs/reports/REVISED_PROJECT_BLUEPRINT_V2.md": ids("D-", 1, 8) + ["LIVE", "DEMO", "Backtest"],
+    "docs/reports/REPOSITORY_SECURITY_AUDIT_2026-12-20.md": ["Private", "PDPA"],
+    "README.md": ["DEMO ONLY", "verify_phase1.py", "research target"],
 }
 
 
@@ -204,9 +252,9 @@ def v03_required_content() -> CheckResult:
 
 
 # ---------------------------------------------------------------------------------------------
-# V-04 TP-01..TP-29 traceability
+# V-04 TP-01..TP-36 and RMP-01..RMP-20 traceability
 # ---------------------------------------------------------------------------------------------
-@check("V-04", "TP-01..TP-29 traceability: policy, config file, test matrix", "AC-P1-03")
+@check("V-04", "TP-01..TP-36 and RMP-01..RMP-20 traceability", "AC-P1-03")
 def v04_traceability() -> CheckResult:
     problems = []
     policy = read("docs/COMPANY_POLICY.md")
@@ -217,7 +265,7 @@ def v04_traceability() -> CheckResult:
         row = re.match(r"^\| (TP-\d\d) \|(.*)\|\s*$", line)
         if row:
             rows[row.group(1)] = [cell.strip() for cell in row.group(2).split("|")]
-    for n in range(1, 30):
+    for n in range(1, 37):
         rule = f"TP-{n:02d}"
         if not re.search(rf"\b{rule}\b", policy):
             problems.append(f"{rule}: not defined in COMPANY_POLICY.md")
@@ -231,7 +279,15 @@ def v04_traceability() -> CheckResult:
             problems.append(f"{rule}: traceability row lacks an enforcement point")
         elif not re.search(r"\b(TC-[A-Z]+-\d{3}|P-RISK-\d\d)\b", cells[2]):
             problems.append(f"{rule}: traceability row lacks a test case")
-    return problems, ["29 rules traced (14 CEO-mandated, 15 proposed)"]
+    rmp = read("docs/RISK_MANAGEMENT_POLICY.md")
+    rmp_tests = dict(re.findall(r"^\| (TC-RMP-\d{3}) \|.*\| (RMP-\d\d) \|\s*$", plan, re.M))
+    for n in range(1, 21):
+        control = f"RMP-{n:02d}"
+        if not re.search(rf"\b{control}\b", rmp):
+            problems.append(f"{control}: not defined in RISK_MANAGEMENT_POLICY.md")
+        if rmp_tests.get(f"TC-RMP-{n:03d}") != control:
+            problems.append(f"{control}: no test row TC-RMP-{n:03d} in TEST_PLAN §8.4")
+    return problems, ["36 rules traced (21 CEO-mandated, 15 proposed); 20 risk controls traced to tests"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -241,41 +297,108 @@ EXPECTED_POLICY: dict[tuple[str, str], object] = {
     ("scope", "asset"): "XAUUSD",
     ("scope", "account_currency"): "USD",
     ("scope", "initial_capital_usd"): 300.0,
-    ("scope", "long_term_goal_usd"): 6000.0,
+    ("scope", "research_target_usd"): 6000.0,
+    ("scope", "research_target_months"): 6,
+    ("scope", "research_target_guaranteed"): False,
     ("scope", "default_operating_mode"): "DEMO_MANUAL",
     ("scope", "allowed_account_trade_modes"): ["DEMO"],
     ("scope", "live_trading_enabled"): False,
-    ("ceo_mandated", "max_new_trades_per_trading_day"): 1,
-    ("ceo_mandated", "default_risk_pct"): 0.5,
-    ("ceo_mandated", "hard_max_risk_pct"): 1.0,
+    ("scope", "real_money_risk_increase_allowed"): False,
+    ("ceo_mandated", "max_new_trades_per_trading_day_ceiling"): 5,
+    ("ceo_mandated", "default_risk_profile"): "CONSERVATIVE",
+    ("ceo_mandated", "hard_max_risk_pct"): 5.0,
     ("ceo_mandated", "stop_loss_required"): True,
+    ("ceo_mandated", "stop_tightening_to_fit_size_allowed"): False,
     ("ceo_mandated", "martingale_allowed"): False,
     ("ceo_mandated", "revenge_trading_allowed"): False,
     ("ceo_mandated", "averaging_down_allowed"): False,
     ("ceo_mandated", "stop_loss_widening_allowed"): False,
-    ("ceo_mandated", "max_drawdown_pct_from_equity_hwm"): 5.0,
+    ("ceo_mandated", "drawdown_limit_test_levels_pct"): [5.0, 10.0, 15.0, 20.0, 30.0],
+    ("ceo_mandated", "default_drawdown_limit_pct"): 5.0,
+    ("ceo_mandated", "hard_max_drawdown_limit_pct"): 30.0,
     ("ceo_mandated", "no_trade_on_incomplete_data"): True,
     ("ceo_mandated", "broker_spec_verification_required"): True,
     ("ceo_mandated", "ai_may_modify_policy"): False,
     ("ceo_mandated", "ai_may_bypass_risk_engine"): False,
+    ("ceo_mandated", "ai_may_increase_risk"): False,
+    ("ceo_mandated", "ai_may_change_risk_profile"): False,
     ("ceo_mandated", "risk_engine_is_deterministic"): True,
     ("ceo_mandated", "risk_engine_has_veto"): True,
     ("ceo_mandated", "demo_only_default"): True,
     ("ceo_mandated", "auto_enable_live_trading"): False,
-    ("operational", "max_open_positions"): 1,
-    ("operational", "risk_base"): "MIN_OF_BALANCE_AND_EQUITY",
-    ("operational", "lot_rounding"): "DOWN",
-    ("operational", "below_min_lot_action"): "NO_TRADE",
+    ("ceo_mandated", "new_risk_profiles_research_only"): True,
+    ("risk_profiles.CONSERVATIVE", "risk_pct"): 0.5,
+    ("risk_profiles.CONSERVATIVE", "max_open_positions"): 1,
+    ("risk_profiles.BALANCED", "risk_pct"): 1.0,
+    ("risk_profiles.BALANCED", "max_open_positions"): 2,
+    ("risk_profiles.AGGRESSIVE", "risk_pct"): 2.0,
+    ("risk_profiles.AGGRESSIVE", "max_open_positions"): 3,
+    ("risk_profiles.EXTREME_RESEARCH", "risk_pct_min"): 3.0,
+    ("risk_profiles.EXTREME_RESEARCH", "risk_pct_max"): 5.0,
+    ("risk_profiles.EXTREME_RESEARCH", "max_open_positions"): 3,
+    ("experiments", "demo_requires_approved_experiment"): True,
+    ("experiments", "min_trades_per_day_cap"): 1,
+    ("experiments", "max_trades_per_day_cap"): 5,
+    ("experiments", "escalation_cooling_off_hours"): 72,
+    ("experiments", "escalation_after_loss_allowed"): False,
+    ("experiments", "escalation_during_halt_allowed"): False,
+    ("protection", "aggregate_open_risk_multiple_of_trade_risk"): 2.0,
+    ("protection", "aggregate_open_risk_hard_cap_pct"): 6.0,
+    ("protection", "daily_loss_limit_multiple_of_trade_risk"): 2.0,
+    ("protection", "daily_loss_limit_hard_cap_pct"): 10.0,
+    ("protection", "consecutive_losses_for_cooldown"): 3,
+    ("protection", "cooldown"): "REST_OF_DAY_AND_NEXT_TRADING_DAY",
+    ("protection", "equity_protection_trigger_multiple_of_start"): 1.5,
+    ("protection", "equity_protection_locked_share_of_gains"): 0.5,
+    ("protection", "min_drawdown_limit_multiple_of_trade_risk"): 3.0,
+    ("protection", "drawdown_breach_action"): "HALT_AND_FLATTEN",
+    ("protection", "resume_after_halt_requires"): "CEO",
+    ("protection", "min_trading_days_before_restart"): 5,
+    ("protection", "volatility_reduce_atr_ratio"): 2.0,
+    ("protection", "volatility_no_trade_atr_ratio"): 3.0,
+    ("sizing", "fixed_lot_allowed"): False,
+    ("sizing", "risk_base"): "MIN_OF_BALANCE_AND_EQUITY",
+    ("sizing", "slippage_buffer_pct_of_risk"): 10.0,
+    ("sizing", "lot_rounding"): "DOWN",
+    ("sizing", "below_min_lot_action"): "NO_TRADE",
+    ("sizing", "max_margin_pct_of_free_margin"): 30.0,
+    ("sizing", "max_total_margin_pct_of_equity"): 50.0,
+    ("entry_modes", "allowed"): ["SINGLE", "MULTIPLE", "CONTROLLED_PYRAMIDING"],
+    ("entry_modes", "max_open_positions_hard_ceiling"): 3,
+    ("entry_modes", "pyramiding_requires_stop_at_breakeven_or_better"): True,
+    ("entry_modes", "adding_to_losing_position_allowed"): False,
+    ("operational", "max_order_send_attempts_per_intent"): 3,
     ("operational", "strategy_origin_required"): True,
-    ("operational", "drawdown_breach_action"): "HALT_AND_FLATTEN",
-    ("operational", "resume_after_halt_requires"): "CEO",
     ("operational", "dedicated_account_required"): True,
-    ("operational", "elevated_risk_requires_ceo_approval"): True,
-    ("operational", "elevated_risk_allowed_after_loss"): False,
+    ("research", "select_by_max_profit_only"): False,
+    ("research", "pre_registration_required"): True,
+    ("research", "min_monte_carlo_paths"): 10000,
+    ("research", "out_of_sample_required"): True,
+    ("research", "walk_forward_required"): True,
     ("ai_governance", "ai_role"): "ADVISORY_ONLY",
+    ("ai_governance", "invocation"): "EVENT_DRIVEN",
+    ("ai_governance", "response_cache_enabled"): True,
+    ("ai_governance", "max_committee_sessions_per_day"): 2,
+    ("ai_governance", "max_daily_budget_usd"): 0.50,
+    ("ai_governance", "max_monthly_budget_usd"): 5.00,
     ("ai_governance", "on_budget_exhausted"): "NO_TRADE",
     ("ai_governance", "on_invalid_output"): "NO_TRADE",
 }
+
+# Keys of the never-approved v1.0.0 draft that V2.0 replaced; leaving one behind would be ambiguous.
+OBSOLETE_POLICY_KEYS = [
+    ("scope", "long_term_goal_usd"),
+    ("ceo_mandated", "max_new_trades_per_trading_day"),
+    ("ceo_mandated", "default_risk_pct"),
+    ("ceo_mandated", "max_drawdown_pct_from_equity_hwm"),
+    ("operational", "max_open_positions"),
+    ("operational", "drawdown_warning_pct"),
+    ("operational", "max_order_send_attempts_per_day"),
+    ("operational", "elevated_risk_requires_ceo_approval"),
+    ("operational", "elevated_risk_allowed_after_loss"),
+]
+RESEARCH_AND_DEMO_MODES = {"BACKTEST", "SIMULATION", "DEMO_MANUAL", "DEMO_AUTO"}
+PROFILES = {"CONSERVATIVE", "BALANCED", "AGGRESSIVE", "EXTREME_RESEARCH"}
 
 
 def same_value(actual: object, expected: object) -> bool:
@@ -292,7 +415,7 @@ def number(value: object) -> float | None:
     return float(value)
 
 
-@check("V-05", "Trading policy values match the CEO mandate", "AC-P1-02")
+@check("V-05", "Trading policy values match the CEO mandate V2.0", "AC-P1-02")
 def v05_policy_values() -> CheckResult:
     path = ROOT / "config/trading_policy.toml"
     try:
@@ -300,50 +423,77 @@ def v05_policy_values() -> CheckResult:
     except (OSError, tomllib.TOMLDecodeError) as exc:
         return [f"cannot parse config/trading_policy.toml: {exc}"], []
 
+    def table(section: str) -> dict:
+        node: object = policy
+        for part in section.split("."):
+            node = node.get(part, {}) if isinstance(node, dict) else {}
+        return node if isinstance(node, dict) else {}
+
     def get(section: str, key: str) -> object:
-        return policy.get(section, {}).get(key)
+        return table(section).get(key)
 
     problems = []
     for (section, key), expected in EXPECTED_POLICY.items():
         actual = get(section, key)
         if not same_value(actual, expected):
             problems.append(f"[{section}] {key} = {actual!r}, expected {expected!r}")
-
-    modes = get("scope", "allowed_operating_modes") or []
-    if "LIVE" in modes:
-        problems.append("[scope] allowed_operating_modes must not contain LIVE")
-    if get("scope", "default_operating_mode") not in modes:
-        problems.append("[scope] default_operating_mode is not an allowed mode")
+    for section, key in OBSOLETE_POLICY_KEYS:
+        if key in table(section):
+            problems.append(f"[{section}] {key} is a v1.0.0 key replaced in V2.0 and must be removed")
 
     def require(condition: bool, message: str) -> None:
         if not condition:
             problems.append(message)
 
-    default_risk = number(get("ceo_mandated", "default_risk_pct"))
-    hard_max = number(get("ceo_mandated", "hard_max_risk_pct"))
-    max_dd = number(get("ceo_mandated", "max_drawdown_pct_from_equity_hwm"))
-    warn_dd = number(get("operational", "drawdown_warning_pct"))
-    require(default_risk is not None and hard_max is not None and 0 < default_risk <= hard_max <= 1.0,
-            "risk: need 0 < default_risk_pct <= hard_max_risk_pct <= 1.0")
-    require(warn_dd is not None and max_dd is not None and 0 < warn_dd < max_dd,
-            "drawdown: need 0 < drawdown_warning_pct < max_drawdown_pct_from_equity_hwm")
+    modes = get("scope", "allowed_operating_modes") or []
+    require("LIVE" not in modes, "[scope] allowed_operating_modes must not contain LIVE")
+    require(set(modes) <= RESEARCH_AND_DEMO_MODES, "[scope] allowed_operating_modes contains an unknown mode")
+    require(get("scope", "default_operating_mode") in modes, "[scope] default_operating_mode is not an allowed mode")
+
+    hard_max = number(get("ceo_mandated", "hard_max_risk_pct")) or 0.0
+    position_ceiling = number(get("entry_modes", "max_open_positions_hard_ceiling")) or 0.0
+    levels = [number(level) for level in get("ceo_mandated", "drawdown_limit_test_levels_pct") or []]
+    max_dd = number(get("ceo_mandated", "hard_max_drawdown_limit_pct"))
+    coherence = number(get("protection", "min_drawdown_limit_multiple_of_trade_risk"))
+    require(max_dd is not None and max_dd <= 30.0 and bool(levels)
+            and all(level is not None and 0 < level <= max_dd for level in levels),
+            "drawdown limits: every test level must lie in (0, hard_max_drawdown_limit_pct] and the ceiling <= 30%")
+    profiles = table("risk_profiles")
+    require(set(profiles) == PROFILES, f"[risk_profiles] must define exactly {sorted(PROFILES)}")
+    for name, spec in profiles.items():
+        risks = [number(spec.get(key)) for key in ("risk_pct", "risk_pct_min", "risk_pct_max") if key in spec]
+        require(bool(risks) and all(r is not None and 0 < r <= hard_max <= 5.0 for r in risks),
+                f"[risk_profiles.{name}] risk must lie in (0, hard_max_risk_pct] with hard_max_risk_pct <= 5")
+        positions = number(spec.get("max_open_positions"))
+        require(positions is not None and 1 <= positions <= position_ceiling <= 3,
+                f"[risk_profiles.{name}] max_open_positions must lie in 1..max_open_positions_hard_ceiling (<= 3)")
+        allowed = set(spec.get("allowed_modes", []))
+        require(bool(allowed) and allowed <= RESEARCH_AND_DEMO_MODES,
+                f"[risk_profiles.{name}] allowed_modes must be BACKTEST, SIMULATION or DEMO modes only")
+        top = max((r for r in risks if r is not None), default=None)
+        require(top is not None and coherence is not None
+                and any(level is not None and level >= coherence * top for level in levels),
+                f"[risk_profiles.{name}] no drawdown test level is at least {coherence} x its risk")
+    steps = get("protection", "dynamic_risk_reduction") or []
+    shares = [number(step.get("dd_share_of_limit")) for step in steps if isinstance(step, dict)]
+    multipliers = [number(step.get("risk_multiplier")) for step in steps if isinstance(step, dict)]
+    require(bool(steps) and len(shares) == len(steps) and None not in shares + multipliers
+            and shares == sorted(shares) and all(0 < share < 1 for share in shares)
+            and all(0 < m <= 1 for m in multipliers) and multipliers == sorted(multipliers, reverse=True),
+            "[protection] dynamic_risk_reduction must only lower risk (multipliers <= 1) as drawdown grows")
+    warning = number(get("protection", "drawdown_warning_share_of_limit"))
+    require(warning is not None and 0 < warning < 1, "[protection] drawdown_warning_share_of_limit must lie in (0, 1)")
     ratio = number(get("operational", "max_cost_to_risk_ratio"))
     require(ratio is not None and 0 < ratio <= 1, "max_cost_to_risk_ratio must be in (0, 1]")
     spread = number(get("operational", "max_spread_points"))
     require(spread is not None and spread >= 0, "max_spread_points must be >= 0 (0 = unset = NO TRADE)")
-    slippage = number(get("operational", "slippage_buffer_pct_of_risk"))
-    require(slippage is not None and 0 <= slippage < 100, "slippage_buffer_pct_of_risk must be in [0, 100)")
-    attempts = number(get("operational", "max_order_send_attempts_per_day"))
-    require(attempts is not None and 1 <= attempts <= 3, "max_order_send_attempts_per_day must be 1..3")
     validity = number(get("operational", "approval_validity_minutes"))
     require(validity is not None and validity > 0, "approval_validity_minutes must be > 0")
     daily = number(get("ai_governance", "max_daily_budget_usd"))
     monthly = number(get("ai_governance", "max_monthly_budget_usd"))
-    require(daily is not None and monthly is not None and 0 < daily <= monthly,
-            "AI budget: need 0 < max_daily_budget_usd <= max_monthly_budget_usd")
-    sessions = number(get("ai_governance", "max_committee_sessions_per_day"))
-    require(sessions is not None and sessions >= 1, "max_committee_sessions_per_day must be >= 1")
-    for key, value in policy.get("data_quality", {}).items():
+    require(daily is not None and monthly is not None and 0 < daily <= monthly <= 5.0,
+            "AI budget: need 0 < max_daily_budget_usd <= max_monthly_budget_usd <= 5.00 (CEO Directive V2.0)")
+    for key, value in table("data_quality").items():
         value_number = number(value)
         require(value_number is not None and value_number > 0, f"[data_quality] {key} must be a positive number")
 
@@ -353,7 +503,7 @@ def v05_policy_values() -> CheckResult:
         require(bool(get("policy", "approved_by")) and bool(get("policy", "approved_at_utc")),
                 "APPROVED policy needs approved_by and approved_at_utc")
     elif status == "DRAFT_PENDING_CEO_APPROVAL":
-        notes.append("awaiting CEO approval (expected in Phase 1)")
+        notes.append("awaiting CEO approval of the V2.0 blueprint")
     else:
         problems.append(f"[policy] status {status!r} is not recognised")
     return problems, notes
@@ -367,6 +517,7 @@ ENV_PREFIXES = "AURUM|MT5|AI|ANTHROPIC|DASHBOARD|LINE|GAS|GSHEETS|CALENDAR|NEWS|
 SAFE_DEFAULTS = {
     "AURUM_TRADING_MODE": "DEMO_MANUAL",
     "AURUM_LIVE_TRADING_ARMED": "false",
+    "AURUM_RISK_PROFILE_CEILING": "CONSERVATIVE",
     "DASHBOARD_HOST": "127.0.0.1",
     "LINE_NOTIFICATIONS_ENABLED": "false",
     "GSHEETS_REPORTING_ENABLED": "false",
@@ -406,8 +557,9 @@ def v06_env_example() -> CheckResult:
         ceilings = tomllib.loads(read("config/trading_policy.toml")).get("ai_governance", {})
         for key, ceiling_key in (("AI_DAILY_BUDGET_USD", "max_daily_budget_usd"),
                                  ("AI_MONTHLY_BUDGET_USD", "max_monthly_budget_usd")):
-            if float(env.get(key, "inf")) > float(ceilings.get(ceiling_key, 0)):
-                problems.append(f"{key} exceeds the policy ceiling {ceiling_key}")
+            budget = float(env.get(key, "inf"))
+            if not 0 < budget <= float(ceilings.get(ceiling_key, 0)):
+                problems.append(f"{key} must be positive and within the policy ceiling {ceiling_key}")
     except (ValueError, tomllib.TOMLDecodeError) as exc:
         problems.append(f"cannot compare AI budgets with the policy: {exc}")
 
@@ -425,10 +577,11 @@ def v06_env_example() -> CheckResult:
 # V-07 .gitignore
 # ---------------------------------------------------------------------------------------------
 REQUIRED_IGNORES = [".env", ".env.*", "!.env.example", "*.pem", "*.key", "secrets/", "data/", "*.db", "*.db-wal",
-                    "*.db-shm", "*.sqlite", "*.sqlite3", "backups/", "logs/", "runtime/", "exports/"]
+                    "*.db-shm", "*.sqlite", "*.sqlite3", "backups/", "logs/", "runtime/", "exports/",
+                    "research/raw/", "research/work/", "*.parquet"]
 
 
-@check("V-07", ".gitignore excludes secrets and runtime data", "AC-P1-04")
+@check("V-07", ".gitignore excludes secrets, runtime data and research inputs", "AC-P1-04")
 def v07_gitignore() -> CheckResult:
     lines = {line.strip() for line in read(".gitignore").splitlines()}
     problems = [f"missing pattern: {pattern}" for pattern in REQUIRED_IGNORES if pattern not in lines]
@@ -527,16 +680,22 @@ def v10_no_mt5() -> CheckResult:
 # ---------------------------------------------------------------------------------------------
 CRITICAL_OBJECTS = {
     "table": ["audit_log", "policy_versions", "system_state", "risk_evaluations", "approvals", "order_intents",
-              "order_attempts", "positions", "position_modifications", "deals", "ledger_entries", "agent_runs"],
-    "index": ["ux_order_intents_one_entry_per_day", "ux_positions_one_open"],
+              "order_attempts", "positions", "position_modifications", "deals", "ledger_entries", "agent_runs",
+              "risk_experiments", "risk_state", "strategy_registry", "ai_response_cache", "ai_budget_ledger"],
+    "index": ["ix_agent_runs_day", "ix_ai_budget_ledger_period"],
     "trigger": ["trg_audit_log_chain", "trg_audit_log_no_update", "trg_audit_log_no_delete",
+                "trg_order_intents_entry_cap", "trg_positions_max_open", "trg_positions_no_hedge",
+                "trg_positions_no_reopen", "trg_risk_evaluations_within_experiment",
+                "trg_risk_experiments_terms_immutable", "trg_risk_experiments_no_delete",
                 "trg_order_intents_no_cancel_after_send", "trg_order_intents_terminal_final",
                 "trg_order_intents_entry_requires_approve", "trg_order_intents_terms_immutable",
                 "trg_positions_no_sl_widening", "trg_position_mods_old_sl_matches",
                 "trg_position_mods_no_sl_widening", "trg_approvals_decision_final", "trg_ledger_no_update",
                 "trg_ledger_no_delete", "trg_risk_evaluations_no_update", "trg_risk_evaluations_no_delete"],
-    "view": ["v_open_positions_without_sl", "v_daily_entry_count"],
+    "view": ["v_open_positions_without_sl", "v_daily_entry_count", "v_active_experiment", "v_ai_cost_by_event"],
 }
+# v1.0.0 objects that would block the V2.0 caps (several entries per day, several positions) if they returned.
+OBSOLETE_OBJECTS = ["ux_order_intents_one_entry_per_day", "ux_positions_one_open"]
 
 
 def build_schema() -> sqlite3.Connection:
@@ -566,6 +725,8 @@ def v11_schema() -> CheckResult:
             "SELECT name FROM sqlite_master WHERE type = ? AND name NOT LIKE 'sqlite_%'", (kind,))}
         counts[kind] = len(present)
         problems += [f"missing {kind}: {name}" for name in names if name not in present]
+    leftovers = {row[0] for row in con.execute("SELECT name FROM sqlite_master")} & set(OBSOLETE_OBJECTS)
+    problems += [f"obsolete v1.0.0 object still present: {name}" for name in sorted(leftovers)]
     try:
         non_strict = [row[1] for row in con.execute("PRAGMA table_list")
                       if row[2] == "table" and row[0] == "main" and not row[1].startswith("sqlite_") and not row[5]]
@@ -620,13 +781,13 @@ def run_db_tests() -> list[tuple[str, str, bool]]:
 
     def add_evaluation(eid: str, etype: str = "ENTRY", decision: str = "APPROVE", lot: float | None = 0.01,
                        risk: float | None = 0.5, allowed: int | None = 1_350_000,
-                       planned: int | None = 1_270_000) -> None:
+                       planned: int | None = 1_270_000, experiment: str | None = None) -> None:
         con.execute(
             "INSERT INTO risk_evaluations (evaluation_id, evaluation_type, proposal_id, snapshot_id, decision,"
-            " reason_codes_json, checks_json, lot, risk_pct, allowed_risk_micros, planned_risk_micros,"
-            " inputs_sha256, policy_version, policy_sha256, engine_version, evaluated_at_utc)"
-            " VALUES (?, ?, NULL, NULL, ?, '[]', '[]', ?, ?, ?, ?, ?, '1.0.0', ?, 'verify', ?)",
-            (eid, etype, decision, lot, risk, allowed, planned, HASH, HASH, T0))
+            " reason_codes_json, checks_json, lot, risk_pct, experiment_id, allowed_risk_micros,"
+            " planned_risk_micros, inputs_sha256, policy_version, policy_sha256, engine_version, evaluated_at_utc)"
+            " VALUES (?, ?, NULL, NULL, ?, '[]', '[]', ?, ?, ?, ?, ?, ?, '2.0.0', ?, 'verify', ?)",
+            (eid, etype, decision, lot, risk, experiment, allowed, planned, HASH, HASH, T0))
 
     def add_intent(iid: str, day: str, eid: str, sl: float | None = 3998.80, volume: float = 0.01) -> None:
         con.execute(
@@ -687,8 +848,8 @@ def run_db_tests() -> list[tuple[str, str, bool]]:
     second_rejected = raises_integrity_error(lambda: add_intent("I2", day1, "EV-A2"))
     cancel_ok = runs_cleanly(sql("UPDATE order_intents SET state = 'CANCELLED' WHERE intent_id = 'I1'"))
     reuse_ok = runs_cleanly(lambda: add_intent("I2", day1, "EV-A2"))
-    record("TC-DB-001", "second ENTRY intent on the same trading day rejected; an unsent cancelled intent frees "
-                        "the slot", second_rejected, cancel_ok, reuse_ok)
+    record("TC-DB-001", "without an active experiment, a second ENTRY intent on the same trading day is rejected; "
+                        "an unsent cancelled intent frees the slot", second_rejected, cancel_ok, reuse_ok)
 
     # TC-DB-002 ---------------------------------------------------------------------------------
     con.execute("UPDATE order_intents SET state = 'READY' WHERE intent_id = 'I2'")
@@ -723,7 +884,7 @@ def run_db_tests() -> list[tuple[str, str, bool]]:
 
     # TC-DB-004 ---------------------------------------------------------------------------------
     add_position(5001, "BUY", 3998.80, "I2")
-    record("TC-DB-004", "a second open position on the account is rejected",
+    record("TC-DB-004", "without an active experiment, a second open position on the account is rejected",
            raises_integrity_error(lambda: add_position(5002, "BUY", 3998.80)))
 
     # TC-DB-005 ---------------------------------------------------------------------------------
@@ -747,12 +908,16 @@ def run_db_tests() -> list[tuple[str, str, bool]]:
            runs_cleanly(lambda: add_modification(5003, 4008.00, 4007.00)))
 
     # TC-DB-007 ---------------------------------------------------------------------------------
-    record("TC-DB-007", "risk above 1%, planned > allowed, or an approved entry without lot or risk is rejected",
-           raises_integrity_error(lambda: add_evaluation("EV-X1", risk=1.01)),
+    # EV-X1 is a REJECT row, so the experiment trigger does not apply and the TP-03 column CHECK is tested alone.
+    record("TC-DB-007", "risk above 5% on any evaluation, an approved 1% entry without an active experiment, planned > "
+                        "allowed, or an approved entry without lot or risk is rejected; 0.5% is accepted",
+           raises_integrity_error(lambda: add_evaluation("EV-X1", decision="REJECT", lot=None, risk=5.01,
+                                                         allowed=None, planned=None)),
+           raises_integrity_error(lambda: add_evaluation("EV-X6", risk=1.0)),
            raises_integrity_error(lambda: add_evaluation("EV-X2", planned=1_400_000)),
            raises_integrity_error(lambda: add_evaluation("EV-X3", lot=None)),
            raises_integrity_error(lambda: add_evaluation("EV-X4", risk=None)),
-           runs_cleanly(lambda: add_evaluation("EV-X5", risk=1.0)))
+           runs_cleanly(lambda: add_evaluation("EV-X5", risk=0.5)))
 
     # TC-DB-010 ---------------------------------------------------------------------------------
     con.execute("INSERT INTO system_state (id, updated_at_utc) VALUES (1, ?)", (T0,))
@@ -797,6 +962,75 @@ def run_db_tests() -> list[tuple[str, str, bool]]:
            raises_integrity_error(lambda: add_ledger("REVERSAL", 490_000)),
            runs_cleanly(lambda: add_ledger("REVERSAL", 490_000, reverses=1)))
 
+    # TC-DB-016 ---------------------------------------------------------------------------------
+    con.execute("INSERT INTO strategy_registry (strategy_id, version, name, spec_path, spec_sha256, status,"
+                " approved_by, approved_at_utc, created_at_utc) VALUES ('S-TEST', '1.0.0', 'verify fixture',"
+                " 'strategies/s_test.md', ?, 'APPROVED', 'ceo', ?, ?)", (HASH, T0, T0))
+    effective_72h = "2026-12-24T09:00:00Z"  # exactly 72 hours after the approval time T0
+
+    def add_experiment(xid: str, profile: str = "AGGRESSIVE", risk: float = 2.0, entries: int = 3,
+                       positions: int = 2, dd: float = 10.0, mode: str = "SIMULATION", approver: str | None = "ceo",
+                       effective: str | None = effective_72h, evaluation: str | None = None) -> None:
+        con.execute(
+            "INSERT INTO risk_experiments (experiment_id, profile, risk_pct, max_entries_per_day,"
+            " max_open_positions, dd_limit_pct, entry_mode, strategy_id, strategy_version, operating_mode,"
+            " account_type, starts_on, ends_on, preregistration_ref, evaluation_ref, status, approved_by,"
+            " approved_at_utc, effective_at_utc, created_at_utc)"
+            " VALUES (?, ?, ?, ?, ?, ?, 'SINGLE', 'S-TEST', '1.0.0', ?, 'CENT', '2026-12-24', '2027-06-24',"
+            " 'research/PROTOCOL.md', ?, 'APPROVED', ?, ?, ?, ?)",
+            (xid, profile, risk, entries, positions, dd, mode, evaluation, approver, T0 if approver else None,
+             effective, T0))
+
+    record("TC-DB-016", "risk-experiment CHECKs reject risk outside the profile, invalid or incoherent drawdown "
+                        "limits, caps above the ceilings, approval without approver, DEMO above Conservative "
+                        "without an evaluation, escalation within 72 h; approved terms immutable; no deletion",
+           raises_integrity_error(lambda: add_experiment("X-01", risk=2.5)),
+           raises_integrity_error(lambda: add_experiment("X-02", profile="CONSERVATIVE", risk=1.0, positions=1)),
+           raises_integrity_error(lambda: add_experiment("X-03", dd=12.0)),
+           raises_integrity_error(lambda: add_experiment("X-04", profile="EXTREME_RESEARCH", risk=5.0, dd=10.0)),
+           raises_integrity_error(lambda: add_experiment("X-05", entries=6)),
+           raises_integrity_error(lambda: add_experiment("X-06", positions=4)),
+           raises_integrity_error(lambda: add_experiment("X-07", profile="EXTREME_RESEARCH", risk=5.5, dd=30.0)),
+           raises_integrity_error(lambda: add_experiment("X-08", approver=None)),
+           raises_integrity_error(lambda: add_experiment("X-09", mode="DEMO_MANUAL")),
+           raises_integrity_error(lambda: add_experiment("X-10", effective="2026-12-23T09:00:00Z")),
+           runs_cleanly(lambda: add_experiment("X-11", mode="DEMO_MANUAL", evaluation="reports/eval_s_test.md")),
+           runs_cleanly(lambda: add_experiment("EXP-OK")),
+           raises_integrity_error(sql("UPDATE risk_experiments SET max_entries_per_day = 4"
+                                      " WHERE experiment_id = 'EXP-OK'")),
+           runs_cleanly(sql("UPDATE risk_experiments SET status = 'ACTIVE' WHERE experiment_id = 'EXP-OK'")),
+           raises_integrity_error(sql("DELETE FROM risk_experiments WHERE experiment_id = 'X-11'")))
+
+    # TC-DB-017 ---------------------------------------------------------------------------------
+    con.execute("UPDATE system_state SET active_experiment_id = 'EXP-OK' WHERE id = 1")
+    day4 = "2026-12-28"
+    for n in range(1, 5):
+        add_evaluation(f"EV-C{n}", risk=2.0, experiment="EXP-OK")
+    three_entries = [runs_cleanly(lambda n=n: add_intent(f"J{n}", day4, f"EV-C{n}")) for n in (1, 2, 3)]
+    fourth_entry = raises_integrity_error(lambda: add_intent("J4", day4, "EV-C4"))
+    # Position 5003 (SELL) is still open from TC-DB-005, and the experiment allows 2 open positions.
+    second_position = runs_cleanly(lambda: add_position(5004, "SELL", 4010.00))
+    third_position = raises_integrity_error(lambda: add_position(5005, "SELL", 4010.00))
+    con.execute("UPDATE positions SET status = 'CLOSED', closed_at_utc = ?, close_price = 4005.00,"
+                " close_reason = 'TP' WHERE position_ticket = 5004", (T0,))
+    hedge_rejected = raises_integrity_error(lambda: add_position(5006, "BUY", 3990.00))
+    record("TC-DB-017", "with an active experiment (3 entries, 2 positions): 3 entries accepted and the 4th "
+                        "rejected; 2 open positions accepted and the 3rd rejected; an opposite position (hedge) "
+                        "rejected", *three_entries, fourth_entry, second_position, third_position, hedge_rejected)
+
+    # TC-DB-018 ---------------------------------------------------------------------------------
+    record("TC-DB-018", "within the active Aggressive (2%) experiment an approved 2.0% entry is accepted and 2.5% "
+                        "rejected; without an active experiment the cap stays 0.5%",
+           runs_cleanly(lambda: add_evaluation("EV-E1", risk=2.0, experiment="EXP-OK")),
+           raises_integrity_error(lambda: add_evaluation("EV-E2", risk=2.5, experiment="EXP-OK")),
+           raises_integrity_error(lambda: add_evaluation("EV-E3", risk=2.0)),
+           raises_integrity_error(lambda: add_evaluation("EV-E4", risk=2.0, experiment="X-11")))
+
+    # TC-DB-019 ---------------------------------------------------------------------------------
+    record("TC-DB-019", "a closed position cannot be reopened",
+           raises_integrity_error(sql("UPDATE positions SET status = 'OPEN', closed_at_utc = NULL, close_price = NULL,"
+                                      " close_reason = NULL WHERE position_ticket = 5001")))
+
     # Final consistency of the test database ------------------------------------------------
     record("TC-DB-END", "test database passes integrity_check and foreign_key_check afterwards",
            con.execute("PRAGMA integrity_check").fetchone()[0] == "ok",
@@ -805,7 +1039,7 @@ def run_db_tests() -> list[tuple[str, str, bool]]:
     return sorted(results)
 
 
-@check("V-12", "Database integrity tests TC-DB-001..TC-DB-015", "AC-P1-05")
+@check("V-12", "Database integrity tests TC-DB-001..TC-DB-019", "AC-P1-05")
 def v12_db_tests() -> CheckResult:
     try:
         results = run_db_tests()
@@ -819,16 +1053,74 @@ def v12_db_tests() -> CheckResult:
 
 
 # ---------------------------------------------------------------------------------------------
+# V-13 Research results behind the feasibility study
+# ---------------------------------------------------------------------------------------------
+def csv_rows(rel: str) -> list[dict[str, str]]:
+    return list(csv.DictReader(io.StringIO(read(rel))))
+
+
+@check("V-13", "Feasibility-study headline figures match the result files", "AC-P1-07")
+def v13_research_results() -> CheckResult:
+    problems: list[str] = []
+
+    def require(condition: bool, message: str) -> None:
+        if not condition:
+            problems.append(message)
+
+    try:
+        meta = json.loads(read("research/results/mc_meta.json"))
+        baseline = json.loads(read("research/results/baseline_backtests.json"))
+        boot = csv_rows("research/results/mc_bootstrap.csv")
+        grid = csv_rows("research/results/mc_parametric_grid.csv")
+        policy = tomllib.loads(read("config/trading_policy.toml"))
+    except (ValueError, csv.Error, tomllib.TOMLDecodeError) as exc:
+        return [f"cannot read the research results: {exc}"], []
+    min_paths = policy.get("research", {}).get("min_monte_carlo_paths", 10_000)
+    paths = meta.get("paths_per_configuration", 0)
+    require(paths >= min_paths, f"Monte Carlo used {paths} paths per configuration; the policy needs >= {min_paths}")
+
+    variants = baseline.get("variants", {})
+    require(len(variants) == 9, f"expected 9 pre-registered baseline variants, found {len(variants)}")
+    with_edge = sorted(name for name, data in variants.items() if data.get("evidence_of_edge") is not False)
+    require(not with_edge, f"the study reports no evidence of edge, but the results show it for {with_edge}")
+    passing = sorted(name for name, data in baseline.get("walk_forward", {}).items()
+                     if data.get("passes_wfa_criterion") is not False)
+    require(not passing, f"the study reports no passing walk-forward run, but the results show {passing}")
+
+    def p_reach(row: dict[str, str]) -> float:
+        return float(row["p_reach"])
+
+    permitted = [row for row in boot if row.get("permitted_by_policy") == "True"]
+    require(len(boot) == meta.get("configurations", {}).get("bootstrap"), "bootstrap rows differ from mc_meta.json")
+    require(len(permitted) == 360, f"expected 360 permitted bootstrap configurations, found {len(permitted)}")
+    if permitted:
+        require(max(map(p_reach, permitted)) == 0.0,
+                "a permitted bootstrap configuration reaches $6,000 (the study reports 0.00%)")
+        require(max(map(p_reach, boot)) <= 0.0001, "a reference bootstrap configuration exceeds 0.01%")
+        losses = [float(row["p_loss"]) for row in permitted]
+        require(round(min(losses) * 100) == 62 and round(max(losses) * 100) == 99,
+                "P(end below $300) for permitted configurations differs from the reported 62% to 99%")
+    grid_permitted = [row for row in grid if row.get("permitted_by_policy") == "True"]
+    for edge, reported in {"0.1": 0.0027, "0.2": 0.0920, "0.3": 0.5465}.items():
+        found = max((p_reach(row) for row in grid_permitted if row.get("net_edge_r") == edge), default=None)
+        require(found is not None and abs(found - reported) < 1e-9,
+                f"best permitted P(reach) at +{edge}R is {found}; the study reports {reported}")
+    best = max(map(p_reach, permitted), default=float("nan"))
+    return problems, [f"{paths:,} paths per configuration; {len(permitted)} permitted bootstrap configurations, "
+                      f"highest P(reach $6,000) {best:.2%}"]
+
+
+# ---------------------------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------------------------
 def main() -> int:
-    parser = argparse.ArgumentParser(description="AURUM AI CAPITAL - Phase 1 verification")
+    parser = argparse.ArgumentParser(description="AURUM AI CAPITAL - Phase 1 verification (V2.0 blueprint)")
     parser.add_argument("-v", "--verbose", action="store_true", help="show notes for every check")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
 
-    print("AURUM AI CAPITAL - Phase 1 verification")
+    print("AURUM AI CAPITAL - Phase 1 verification (V2.0 blueprint)")
     print(f"Root: {ROOT}")
     print(f"Python {sys.version.split()[0]}, SQLite {sqlite3.sqlite_version}")
     print("This script connects to nothing (no network, no MetaTrader 5, no AI provider).")

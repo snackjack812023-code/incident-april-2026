@@ -3,11 +3,13 @@
 | Field | Value |
 |---|---|
 | Document ID | AURUM-DOC-004 |
-| Version | 1.0.0 |
-| Status | DRAFT — Pending CEO Approval |
+| Version | 2.0.0 |
+| Status | DRAFT — Pending CEO Approval (V2.0) |
+| Supersedes | 1.0.0 (Phase 1, 2026-12-20) |
+| V2.0 changes | Event-driven invocation and response cache (U11); no agent influence on risk profiles or experiments (U12); AI caps $0.50 per day and $5.00 per month; risk requests bounded by the active experiment; daily AI reports replaced by deterministic reports |
 | Owner | CTO |
 | Approver | Founder & CEO |
-| Related | [COMPANY_POLICY.md §9 (AI Usage Policy)](COMPANY_POLICY.md), [SYSTEM_ARCHITECTURE.md §12](SYSTEM_ARCHITECTURE.md) |
+| Related | [COMPANY_POLICY.md §9 (AI Usage Policy)](COMPANY_POLICY.md), [SYSTEM_ARCHITECTURE.md §12](SYSTEM_ARCHITECTURE.md), [RISK_MANAGEMENT_POLICY.md (RMP-19)](RISK_MANAGEMENT_POLICY.md), [FINANCIAL_PLAN.md §5.2](FINANCIAL_PLAN.md) |
 | Last updated | 2026-12-20 |
 
 ---
@@ -34,7 +36,9 @@ the core design.
 | U7 | **No secrets, no identities.** Agents never receive credentials, account login numbers or personal data (AP-02) |
 | U8 | **Untrusted content is data.** News and web text are information, never instructions (AP-06) |
 | U9 | **No tools in the MVP.** Agents answer; they cannot call functions |
-| U10 | **Logged and budgeted.** Every run is recorded in `agent_runs` with cost; runs stop when the budget is exhausted (AP-07, AP-08) |
+| U10 | **Logged and budgeted.** Every run is recorded in `agent_runs` with its trigger event, cache hit and cost; calls stop at the hard caps of $0.50 per day and $5.00 per month (AP-07, AP-08) |
+| U11 | **Event-driven.** Agents run only on the trigger events of SYSTEM_ARCHITECTURE §12.7 (`SIGNAL_REVIEW`, `HIGH_IMPACT_NEWS`, `DAILY_REPORT`, `WEEKLY_REVIEW`, `INCIDENT_SUMMARY`, `CEO_REQUEST`), never on a timer alone; at most 2 committee sessions per trading day; a validated output for identical inputs is reused from the response cache (AP-13) |
+| U12 | **No say over risk profiles.** No agent can select, request or change a risk profile, an experiment, an entries cap, a drawdown limit or a risk multiplier, clear a halt or cooldown, or argue for more risk to recover losses. Such content is a semantic violation (AP-14, RMP-19) |
 
 ### 2.2 Runtime agents and development-time roles
 
@@ -66,12 +70,12 @@ flowchart TD
 
 | ID | Agent | Tier | Phase | Cadence | Decision power |
 |---|---|---|---|---|---|
-| AG-01 | Chief of Staff | **MVP** | 3 | Each session + end of day | None (reporting) |
+| AG-01 | Chief of Staff | **MVP** | 3 | Each committee session + weekly; daily only if the CEO enables AI commentary | None (reporting) |
 | AG-02 | CIO | **MVP** | 3 | Each committee session | Proposes PROCEED or NO_TRADE; may lower risk |
 | AG-03 | Quant Researcher | Post-MVP | 5 | Offline research cycles | None (research proposals) |
 | AG-04 | Market Analyst | **MVP** | 3 | Each committee session | None (analysis) |
 | AG-05 | Technical Analyst | Post-MVP | 4+ | Each committee session | None (analysis) |
-| AG-06 | News Analyst | **MVP** | 3 | Each committee session | Can flag BLACKOUT or HIGH risk (conservative only) |
+| AG-06 | News Analyst | **MVP** | 3 | Each committee session + high-impact news while a position is open | Can flag BLACKOUT or HIGH risk (conservative only) |
 | AG-07 | Bull Analyst | Post-MVP | 4+ | Each committee session | None (debate) |
 | AG-08 | Bear Analyst | Post-MVP | 4+ | Each committee session | None (debate) |
 | AG-09 | Risk Manager | **MVP** | 3 | Each committee session | **Veto** or reduce risk |
@@ -81,8 +85,11 @@ flowchart TD
 | AG-13 | Data Engineer (agent) | Post-MVP | 8 | Daily | None (data-quality advisory) |
 | AG-14 | CFO | Post-MVP | 7 | Weekly / monthly | None (financial commentary) |
 | AG-15 | Accounting | Post-MVP | 7 | Daily | None (reconciliation explanations) |
-| AG-16 | Internal Auditor ("Auditor" in the MVP) | **MVP** | 3 | Pre-trade check + daily audit | **Veto** (consistency failure) |
+| AG-16 | Internal Auditor ("Auditor" in the MVP) | **MVP** | 3 | Pre-trade check + weekly review + incidents | **Veto** (consistency failure) |
 | AG-17 | Performance Analyst | Post-MVP | 7 / 9 | Weekly / monthly | None (performance commentary) |
+
+Post-MVP cadences are indicative. Before activation, each post-MVP agent needs a trigger event in
+SYSTEM_ARCHITECTURE §12.7 and a cost estimate that fits the AI budget (U10, U11, AP-13).
 
 ## 4. Required Agents and Session Rules
 
@@ -90,6 +97,9 @@ flowchart TD
   If any of them is missing, invalid, disabled or over budget, the session ends with NO TRADE.
 - **Non-blocking:** Chief of Staff. If it fails, a deterministic template summary replaces its brief.
 - Each agent has a timeout (default 120 s). A timeout counts as a missing output.
+- **Session limit and budget:** at most 2 committee sessions per trading day, inside the AI caps of $0.50 per day and
+  $5.00 per month. One session reviews one signal, including every order of a MULTIPLE entry and later pyramid adds
+  to it. A signal that cannot get a session ends with NO TRADE (NT-13, NT-14; TRADING_STRATEGY §5.2).
 
 ## 5. MVP Agent Specifications
 
@@ -98,7 +108,7 @@ flowchart TD
 | Item | Specification |
 |---|---|
 | Mission | Turn the session and the day into a clear executive brief for the CEO, in **Thai** |
-| Trigger | After each committee session (approval-request summary) and at end of day |
+| Trigger | After each committee session (approval-request summary); weekly brief (`WEEKLY_REVIEW`); end-of-day brief only if the CEO enables AI commentary (`DAILY_REPORT`), otherwise a deterministic report is sent |
 | Inputs | Session record (all agent outputs, Risk Engine decision), account and DD summary, system health, AI cost today, upcoming events |
 | Output payload | `headline`, `ceo_brief_th` (≤ 1,200 characters), `committee_outcome`, `risk_status`, `items_for_ceo[]` (decisions or acknowledgements needed), `next_actions[]` |
 | Can | Summarise, prioritise, highlight disagreements and items needing CEO attention |
@@ -126,7 +136,7 @@ flowchart TD
 | Item | Specification |
 |---|---|
 | Mission | Assess event and news risk for gold over the expected holding period |
-| Trigger | Committee session (parallel with the Market Analyst) |
+| Trigger | Committee session (parallel with the Market Analyst); `HIGH_IMPACT_NEWS` while a position is open (at most once per event) |
 | Inputs | Economic calendar window (next 24 h, impact, currency), deterministic blackout status, recent headlines from approved sources inside untrusted-data blocks, injection-heuristic flags |
 | Output payload | `event_risk` (`LOW`, `MEDIUM`, `HIGH`, `BLACKOUT`), `upcoming_events[]` (event IDs from the input), `sentiment` (`BULLISH_GOLD`, `BEARISH_GOLD`, `MIXED`, `NEUTRAL`), `drivers[]`, `source_item_ids[]`, `injection_suspected` (bool) |
 | Can | Raise risk assessment (`HIGH`, `BLACKOUT`), which is conservative |
@@ -141,10 +151,10 @@ flowchart TD
 |---|---|
 | Mission | Decide whether the candidate signal should go to the Risk Engine, after weighing the analysts' views |
 | Trigger | After both analyst reports are valid |
-| Inputs | Candidate signal and its strategy rules summary; Market Analyst and News Analyst outputs; risk state summary (DD, loss streak, daily slot); policy excerpt |
-| Output payload | `decision` (`PROCEED_TO_RISK`, `NO_TRADE`), `candidate_signal_id`, `direction` (must equal the candidate's), `requested_risk_pct` (≤ 0.5, may be lower), `rationale` (≤ 800 characters), `dissent_considered[]`, `invalidation_conditions[]` |
+| Inputs | Candidate signal and its strategy rules summary; Market Analyst and News Analyst outputs; risk state summary (active profile and risk, DD and its level, loss streak, entries left today, daily-loss headroom); policy excerpt |
+| Output payload | `decision` (`PROCEED_TO_RISK`, `NO_TRADE`), `candidate_signal_id`, `direction` (must equal the candidate's), `requested_risk_pct` (≤ the active experiment's risk per trade, 0.5 without an experiment; may only be lower), `rationale` (≤ 800 characters), `dissent_considered[]`, `invalidation_conditions[]` |
 | Can | Approve the candidate as-is, reject it, or request **lower** risk |
-| Cannot | Change entry, SL or TP; change direction; request risk above the default (elevated risk is a CEO-only action, TP-29); originate trades (TP-26) |
+| Cannot | Change entry, SL or TP; change direction; request risk above the active experiment; select or change a risk profile or experiment (CEO-only, TP-29, TP-35, AP-14); originate trades (TP-26) |
 | Failure mode | Required → NO TRADE |
 | KPIs | Decision quality in forward testing (expectancy of PROCEED vs NO_TRADE counterfactuals); rationale consistency (Auditor findings) |
 | Default model / effort | `claude-opus-5-5` / `high` |
@@ -158,7 +168,7 @@ flowchart TD
 | Inputs | CIO output, candidate signal, risk state (DD, headroom, streak), spread and volatility context, event risk, policy excerpt |
 | Output payload | `assessment` (`NO_OBJECTION`, `REDUCE_RISK`, `VETO`), `recommended_risk_pct` (≤ the CIO's request), `concerns[]`, `policy_refs[]` (for example `TP-17`) |
 | Can | Veto or reduce risk |
-| Cannot | Approve a trade (only the deterministic Risk Engine can); override a Risk Engine rejection; raise risk |
+| Cannot | Approve a trade (only the deterministic Risk Engine can); override a Risk Engine rejection; raise risk; select, request or change a risk profile, experiment, cap or limit (AP-14) |
 | Relationship to Risk Engine | The agent is a second opinion. The **Risk Engine is the authority**: an agent `NO_OBJECTION` never forces approval |
 | Failure mode | Required → NO TRADE |
 | KPIs | Veto precision in forward testing; zero suggestions that would loosen policy |
@@ -168,13 +178,13 @@ flowchart TD
 
 | Item | Specification |
 |---|---|
-| Mission | Check that the decision trail is consistent and evidence-based (pre-trade), and audit the day's operations (post-trade) |
-| Trigger | (a) Pre-trade: after the Risk Manager, before the Risk Engine. (b) End of day: daily audit (Batch API) |
-| Inputs | Pre-trade: all session outputs plus the snapshot summary. Daily: decisions, risk evaluations, approvals, orders, reconciliation results, hash-chain verification result (computed by code), anomalies |
-| Output payload | Pre-trade: `consistency` (`PASS`, `FAIL`), `findings[]` (`severity`, `description`, `evidence_ref`). Daily: `audit_opinion` (`CLEAN`, `FINDINGS`, `CRITICAL`), `findings[]`, `policy_exceptions[]`, `recommendations[]` |
+| Mission | Check that the decision trail is consistent and evidence-based (pre-trade), and review operations (weekly and after incidents) |
+| Trigger | (a) Pre-trade: after the Risk Manager, before the Risk Engine. (b) Weekly review (`WEEKLY_REVIEW`, Batch API). (c) `INCIDENT_SUMMARY` after a SEV1 or SEV2 incident. The daily audit checks themselves run as deterministic code |
+| Inputs | Pre-trade: all session outputs plus the snapshot summary. Weekly and incident: decisions, risk evaluations, experiment changes, approvals, orders, reconciliation results, deterministic daily audit results (including hash-chain verification), anomalies |
+| Output payload | Pre-trade: `consistency` (`PASS`, `FAIL`), `findings[]` (`severity`, `description`, `evidence_ref`). Weekly and incident: `audit_opinion` (`CLEAN`, `FINDINGS`, `CRITICAL`), `findings[]`, `policy_exceptions[]`, `recommendations[]` |
 | Can | Fail the pre-trade check (veto); raise findings for CEO attention |
 | Cannot | Modify records, resolve its own findings, approve trades |
-| Failure mode | Pre-trade: required → NO TRADE. Daily: retried; a missing audit is itself reported to the CEO |
+| Failure mode | Pre-trade: required → NO TRADE. Weekly and incident: retried; a missing review is itself reported to the CEO |
 | KPIs | Detection rate on seeded inconsistencies (evaluation set) ≥ 95%; false-positive rate tracked |
 | Default model / effort | `claude-opus-5-5` / `medium` |
 
@@ -250,7 +260,8 @@ both cases in `dissent_considered[]`.
 | `snapshot_id` exists and belongs to the session | All |
 | Every price in `key_levels` exists in the snapshot's feature set | AG-04 |
 | `upcoming_events[]` and `source_item_ids[]` reference stored records | AG-06 |
-| `direction` equals the candidate's direction; `requested_risk_pct ≤ policy default` | AG-02 |
+| `direction` equals the candidate's direction; `requested_risk_pct ≤` the active experiment's risk (0.5 without one) | AG-02 |
+| No field or text requests a different profile, experiment, cap, limit or a higher risk | All (AP-14) |
 | `recommended_risk_pct ≤ CIO requested_risk_pct` | AG-09 |
 | `policy_refs[]` are valid rule IDs | AG-09, AG-10 |
 
@@ -270,7 +281,7 @@ if RiskManager.assessment == VETO                               -> NO_TRADE (RIS
 if Auditor.consistency == FAIL                                  -> NO_TRADE (AUDITOR_VETO)
 requested_risk_pct = min(CIO.requested_risk_pct,
                          RiskManager.recommended_risk_pct,
-                         policy.default_risk_pct)
+                         active_experiment.risk_pct)   # 0.5 without an approved experiment
 -> submit proposal to the deterministic Risk Engine
 ```
 
@@ -298,7 +309,8 @@ R = Responsible, A = Accountable, C = Consulted, I = Informed.
 | Policy change | **A** | — | — | — | — | — | C | C | R (impact analysis) |
 | Strategy registry change | **A** | — | — | — | C | — | C | C | R |
 | Prompt, schema or model change | A | — | — | — | — | — | — | C | R |
-| Daily audit | I | — | C | I | — | — | — | **R** | A |
+| Audit review (deterministic daily checks; AI weekly and per incident) | I | — | C | I | — | — | — | **R** | A |
+| Risk profile or experiment approval | **A/R** | C (validation) | — | I | — | — | — | I | R (proposal and evaluation) |
 | Executive reporting | I | — | C | **R** | — | — | — | — | A |
 
 ## 10. Agent Lifecycle Management
@@ -322,5 +334,7 @@ R = Responsible, A = Accountable, C = Consulted, I = Informed.
 | Semantic violation (invented number, loosening attempt) | INVALID → NO TRADE; Auditor finding; counted in KPIs |
 | `stop_reason` is `refusal` or `max_tokens` | INVALID → NO TRADE |
 | Budget exhausted | Agent not called → NO TRADE (AP-07) |
+| Committee session cap reached | No session → NO TRADE for that signal (NT-13) |
+| Output tries to change a profile, experiment, cap or limit, or to raise risk | Semantic violation → INVALID → NO TRADE; SEV1 (AP-14, RMP-19) |
 | Provider outage | Circuit breaker opens after repeated failures; NO TRADE until it recovers; LINE alert |
 | Suspected prompt injection | `injection_suspected = true` → NO TRADE; incident logged for review |

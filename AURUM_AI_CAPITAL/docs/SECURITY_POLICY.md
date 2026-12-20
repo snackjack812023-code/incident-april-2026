@@ -3,8 +3,10 @@
 | Field | Value |
 |---|---|
 | Document ID | AURUM-DOC-007 |
-| Version | 1.0.0 |
-| Status | DRAFT — Pending CEO Approval |
+| Version | 2.0.0 |
+| Status | DRAFT — Pending CEO Approval (V2.0) |
+| Supersedes | 1.0.0 (Phase 1, 2026-12-20) |
+| V2.0 changes | §10.4 repository security audit results and required actions; §11.4 demo lock extended to risk profiles and experiments; AI budget ceilings $0.50 per day and $5.00 per month |
 | Owner | CTO |
 | Approver | Founder & CEO |
 | Related | [COMPANY_POLICY.md](COMPANY_POLICY.md), [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md), [TEST_PLAN.md](TEST_PLAN.md) |
@@ -40,7 +42,7 @@ It implements the CEO's security requirements:
 |---|---|
 | S1 | **Fail closed.** Any security or integrity doubt ends in NO TRADE or HALT, never in an uncontrolled action |
 | S2 | **Least privilege.** Every process, account, key and agent gets only the access it needs |
-| S3 | **Defence in depth.** Critical properties (stop loss, one trade per day, demo only, no duplicates) are enforced by at least two independent layers |
+| S3 | **Defence in depth.** Critical properties (stop loss, the daily entry cap, demo only, no duplicates) are enforced by at least two independent layers |
 | S4 | **Secrets stay inside their boundary.** Environment variables only; never in Git, the database, logs, prompts, notifications or chat |
 | S5 | **Zero trust towards AI output and external content.** AI output and news text are untrusted data, validated before use and never executed |
 | S6 | **Deterministic gates.** Safety-critical decisions are made by deterministic, tested code, not by AI |
@@ -191,7 +193,8 @@ Controls:
 4. **No tools** for MVP agents. Adding a tool to any agent requires a security review and CEO approval.
 5. **Provider account hardening:** dedicated workspace, workspace spend limit, 2FA on the console, key rotation.
    The CEO records the provider's data-retention and data-use terms before Phase 3.
-6. **Budget limits** in code and at the provider (SYSTEM_ARCHITECTURE §12.5).
+6. **Budget limits** in code and at the provider: $0.50 per day and $5.00 per month, event-driven calls only
+   (SYSTEM_ARCHITECTURE §12.5 and §12.7).
 7. **Development-time AI assistants** may see code and documents but never production secrets or real account data.
    This repository contains no secrets by design.
 
@@ -296,12 +299,41 @@ Completed with evidence before Phase 6 (production demo host) and verified in Ph
 `mypy` (types), import-linter (architecture rules: only `aurum.execution` may call order functions; `aurum.llm` and
 `aurum.agents` cannot import execution or broker modules).
 
-### 10.4 Repository visibility
+### 10.4 Repository visibility and security audit
 
 The AURUM repository must be **private** before strategy specifications, prompts or application code are committed
-(from Phase 2). **Status on 2026-12-20: the hosting repository is public.** The Phase 1 documents contain no secrets
-or personal data, but the CEO must decide before Phase 2 whether to make the repository private or move AURUM to a
-dedicated private repository (Phase 1 report).
+(from Phase 2). **Status on 2026-12-20: the hosting repository is public.** The CEO has stated that it will be made
+private before Phase 2 (CEO Directive V2.0, item 7).
+
+**Repository security audit, 2026-12-20.** The full report is in Thai:
+[REPOSITORY_SECURITY_AUDIT_2026-12-20.md](reports/REPOSITORY_SECURITY_AUDIT_2026-12-20.md). Personal data is described
+there only in general terms.
+
+| Item | Scope or result |
+|---|---|
+| Scope | Every branch and pull-request ref and the full history: 68 commits and 468 file versions (332 text versions scanned, 81 images checked for metadata, 3 videos sampled visually), plus commit metadata and pull-request titles and descriptions |
+| Method | Pattern scan for secrets and personal data; detect-secrets 1.5.0 over every text version; image metadata (EXIF) scan |
+| Credentials | **None found**: no API keys, tokens, private keys, passwords, webhook URLs or MT5 account data. Every hit was a false positive (package integrity hashes, test fixtures, placeholders) |
+| Personal data | Found, all outside AURUM: (1) the account owner's personal e-mail address in the metadata of 6 commits; (2) a Google account e-mail address visible in a screen-recorded tutorial video on another branch; (3) a third party's name, job title and workplace-injury details in a pre-existing HTML file, and a person's name in a demo video, both on the default branch |
+| Image metadata | No EXIF or GPS data in any of the 81 images |
+| Repository settings | Public; secret scanning and push protection on; validity checks, non-provider patterns and Dependabot security updates off; GitHub Pages enabled |
+
+**Required actions (CEO, before Phase 2):**
+
+1. Make the repository private, or create a new private repository that contains only `AURUM_AI_CAPITAL/` without
+   the unrelated history (recommended).
+2. Turn on GitHub e-mail privacy ("Keep my email addresses private" and "Block command line pushes that expose my
+   email"). Treat the exposed address as public: expect phishing and keep two-factor authentication on GitHub and
+   Google.
+3. Remove files with third-party personal data from every public location and decide on their retention under the
+   PDPA (§16). Removing them from the history needs a history rewrite, which is disruptive and a separate decision.
+4. Turn off GitHub Pages unless it is needed, and check the Security tab for secret-scanning alerts (the audit could
+   not read them through the API).
+5. Turn on Dependabot alerts and security updates; optionally turn on validity checks and non-provider patterns.
+
+**Credential rotation.** No credential was exposed, so no rotation is required. As a precaution, rotate any credential
+that was ever shared outside a secrets store, for example in a chat, a screenshot or a video. Rotation is done by the
+CEO directly in each provider's console; credentials are never given to an AI agent (§5.1).
 
 ## 11. Trading Safety Controls (security view)
 
@@ -316,9 +348,9 @@ dedicated private repository (Phase 1 report).
 
 ### 11.2 Order integrity
 
-Write-ahead order intents, idempotency comment and magic number, database uniqueness constraints (one entry per trading
-day, one open position), return-code classes, reconciliation after any unknown outcome and server-side SL verification
-(SYSTEM_ARCHITECTURE §8).
+Write-ahead order intents, idempotency comment and magic number, database triggers that enforce the daily entry cap, the
+open-position limit and the no-hedging rule of the active experiment (Conservative defaults without one), return-code
+classes, reconciliation after any unknown outcome and server-side SL verification (SYSTEM_ARCHITECTURE §8).
 
 ### 11.3 Emergency Stop
 
@@ -333,6 +365,9 @@ a reason and (from Phase 7) TOTP.
   constraint on `system_state.operating_mode`.
 - `AURUM_LIVE_TRADING_ARMED=true` makes the application **refuse to start** in Phases 1–9, because no live code path exists.
 - No live execution code is written in Phases 1–9.
+- Every risk profile above Conservative and every risk experiment is limited to BACKTEST, SIMULATION and DEMO
+  (TP-14, RMP-03). `AURUM_RISK_PROFILE_CEILING` defaults to `CONSERVATIVE`; raising it is a CEO action on the host.
+  Passing an evaluation never enables live trading or adds risk to a real-money account.
 
 ### 11.5 Live-trading multi-key arming (future; not available in Phases 1–9)
 
@@ -446,8 +481,9 @@ must be checked with legal counsel.
   a licence (for example from the Securities and Exchange Commission, Thailand) and is out of scope.
 - Before any live trading: confirm the legal and tax position of trading XAUUSD with the chosen broker from Thailand,
   and record-keeping duties, with qualified advisers.
-- Personal data is minimal (the CEO's own contact identifiers) and handled under the PDPA principles of purpose
-  limitation and data minimisation.
+- Personal data in AURUM is minimal (the CEO's own contact identifiers) and handled under the PDPA principles of
+  purpose limitation and data minimisation. Third-party personal data found elsewhere in the hosting repository
+  (§10.4) must not stay in a public location.
 - Use of the broker, MetaQuotes software, the AI provider, LINE, Google and data sources must follow their terms and
   usage policies. The design (advisory AI, deterministic gates, human approval, internal use only) is intended to be
   consistent with them; re-check whenever the scope changes.

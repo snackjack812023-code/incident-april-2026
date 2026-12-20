@@ -1,0 +1,73 @@
+{
+ "protocol": "AURUM-RES-001 v1.0.0",
+ "paths_per_configuration": 10000,
+ "seed": 20261220,
+ "horizon_trading_days": 126,
+ "start_equity": 300.0,
+ "target_equity": 6000.0,
+ "risk_profiles": {
+  "0.005": "Conservative 0.5%",
+  "0.01": "Balanced 1%",
+  "0.02": "Aggressive 2%",
+  "0.03": "Extreme 3%",
+  "0.04": "Extreme 4%",
+  "0.05": "Extreme 5%"
+ },
+ "dd_limits": [
+  0.05,
+  0.1,
+  0.15,
+  0.2,
+  0.3,
+  1.0
+ ],
+ "trades_per_day": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "net_edges_r": [
+  -0.05,
+  0.0,
+  0.1,
+  0.2,
+  0.3
+ ],
+ "payoff": 1.5,
+ "stop_by_trades_per_day_usd": {
+  "1": 16.0,
+  "2": 11.0,
+  "3": 7.5,
+  "4": 6.0,
+  "5": 4.0
+ },
+ "price": 4450.0,
+ "leverage": 100.0,
+ "margin_cap_share_of_free_margin": 0.3,
+ "slippage_reserve": 0.1,
+ "daily_loss_limit": {
+  "multiple_of_risk": 2.0,
+  "hard_cap": 0.1
+ },
+ "profit_lock": {
+  "trigger_multiple_of_start": 1.5,
+  "locked_share_of_gains": 0.5
+ },
+ "volume_step_oz": {
+  "standard": 1.0,
+  "micro": 0.1,
+  "cent": 0.01
+ },
+ "ai_cost_6m_usd": 30.0,
+ "bootstrap_cost_usd_per_oz": 0.3,
+ "configurations": {
+  "grid": 1800,
+  "sensitivities": 204,
+  "required_edge": 36,
+  "alternatives": 104,
+  "bootstrap": 1080
+ },
+ "runtime_seconds": 876.7
+}

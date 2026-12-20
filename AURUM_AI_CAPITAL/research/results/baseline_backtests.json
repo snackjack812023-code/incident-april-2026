@@ -1,0 +1,2018 @@
+{
+ "protocol": "AURUM-RES-001 v1.0.0",
+ "cost_levels_usd_per_oz": {
+  "gross": 0.0,
+  "low": 0.15,
+  "base": 0.3,
+  "high": 0.6
+ },
+ "weekdays_is": 1558,
+ "weekdays_oos": 1304,
+ "orb_sessions_skipped_missing_data": {
+  "ASIA": 79,
+  "LONDON": 94,
+  "NEWYORK": 136
+ },
+ "variants": {
+  "S1-L": {
+   "is": {
+    "gross": {
+     "trades": 1503,
+     "trades_per_day": 0.965,
+     "win_rate": 0.4232,
+     "avg_win_r": 1.408,
+     "avg_loss_r": -0.968,
+     "expectancy_r": 0.0375,
+     "profit_factor": 1.067,
+     "t_stat": 1.21,
+     "max_consecutive_losses": 14,
+     "median_stop_usd": 1.4,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 1503,
+     "trades_per_day": 0.965,
+     "win_rate": 0.4205,
+     "avg_win_r": 1.308,
+     "avg_loss_r": -1.07,
+     "expectancy_r": -0.0699,
+     "profit_factor": 0.887,
+     "t_stat": -2.27,
+     "max_consecutive_losses": 14,
+     "median_stop_usd": 1.4,
+     "cost_share_of_r_median": 0.1074
+    },
+    "base": {
+     "trades": 1503,
+     "trades_per_day": 0.965,
+     "win_rate": 0.4138,
+     "avg_win_r": 1.22,
+     "avg_loss_r": -1.164,
+     "expectancy_r": -0.1773,
+     "profit_factor": 0.74,
+     "t_stat": -5.74,
+     "max_consecutive_losses": 14,
+     "median_stop_usd": 1.4,
+     "cost_share_of_r_median": 0.2147
+    },
+    "high": {
+     "trades": 1503,
+     "trades_per_day": 0.965,
+     "win_rate": 0.4079,
+     "avg_win_r": 1.021,
+     "avg_loss_r": -1.365,
+     "expectancy_r": -0.3921,
+     "profit_factor": 0.515,
+     "t_stat": -12.62,
+     "max_consecutive_losses": 14,
+     "median_stop_usd": 1.4,
+     "cost_share_of_r_median": 0.4294
+    }
+   },
+   "oos": {
+    "gross": {
+     "trades": 1189,
+     "trades_per_day": 0.912,
+     "win_rate": 0.4239,
+     "avg_win_r": 1.399,
+     "avg_loss_r": -0.963,
+     "expectancy_r": 0.0381,
+     "profit_factor": 1.069,
+     "t_stat": 1.1,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 2.78,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 1189,
+     "trades_per_day": 0.912,
+     "win_rate": 0.4222,
+     "avg_win_r": 1.352,
+     "avg_loss_r": -1.015,
+     "expectancy_r": -0.0157,
+     "profit_factor": 0.973,
+     "t_stat": -0.45,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 2.78,
+     "cost_share_of_r_median": 0.054
+    },
+    "base": {
+     "trades": 1189,
+     "trades_per_day": 0.912,
+     "win_rate": 0.4205,
+     "avg_win_r": 1.305,
+     "avg_loss_r": -1.067,
+     "expectancy_r": -0.0694,
+     "profit_factor": 0.888,
+     "t_stat": -2.0,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 2.78,
+     "cost_share_of_r_median": 0.108
+    },
+    "high": {
+     "trades": 1189,
+     "trades_per_day": 0.912,
+     "win_rate": 0.4172,
+     "avg_win_r": 1.21,
+     "avg_loss_r": -1.17,
+     "expectancy_r": -0.1769,
+     "profit_factor": 0.74,
+     "t_stat": -5.08,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 2.78,
+     "cost_share_of_r_median": 0.216
+    }
+   },
+   "oos_yearly_expectancy_base": {
+    "2021": -0.2991,
+    "2022": -0.1003,
+    "2023": -0.0402,
+    "2024": 0.0991,
+    "2025": -0.0077,
+    "2026": 0.4842
+   },
+   "oos_share_profitable_years": 0.33,
+   "evidence_of_edge": false
+  },
+  "S1-LN": {
+   "is": {
+    "gross": {
+     "trades": 3017,
+     "trades_per_day": 1.936,
+     "win_rate": 0.417,
+     "avg_win_r": 1.396,
+     "avg_loss_r": -0.975,
+     "expectancy_r": 0.0139,
+     "profit_factor": 1.024,
+     "t_stat": 0.64,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 1.74,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 3017,
+     "trades_per_day": 1.936,
+     "win_rate": 0.4153,
+     "avg_win_r": 1.311,
+     "avg_loss_r": -1.062,
+     "expectancy_r": -0.0764,
+     "profit_factor": 0.877,
+     "t_stat": -3.52,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 1.74,
+     "cost_share_of_r_median": 0.0864
+    },
+    "base": {
+     "trades": 3017,
+     "trades_per_day": 1.936,
+     "win_rate": 0.41,
+     "avg_win_r": 1.237,
+     "avg_loss_r": -1.142,
+     "expectancy_r": -0.1668,
+     "profit_factor": 0.752,
+     "t_stat": -7.68,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 1.74,
+     "cost_share_of_r_median": 0.1729
+    },
+    "high": {
+     "trades": 3017,
+     "trades_per_day": 1.936,
+     "win_rate": 0.4037,
+     "avg_win_r": 1.074,
+     "avg_loss_r": -1.31,
+     "expectancy_r": -0.3475,
+     "profit_factor": 0.555,
+     "t_stat": -15.9,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 1.74,
+     "cost_share_of_r_median": 0.3458
+    }
+   },
+   "oos": {
+    "gross": {
+     "trades": 2356,
+     "trades_per_day": 1.807,
+     "win_rate": 0.4211,
+     "avg_win_r": 1.421,
+     "avg_loss_r": -0.971,
+     "expectancy_r": 0.036,
+     "profit_factor": 1.064,
+     "t_stat": 1.46,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 3.44,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 2356,
+     "trades_per_day": 1.807,
+     "win_rate": 0.4198,
+     "avg_win_r": 1.38,
+     "avg_loss_r": -1.016,
+     "expectancy_r": -0.0102,
+     "profit_factor": 0.983,
+     "t_stat": -0.41,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 3.44,
+     "cost_share_of_r_median": 0.0437
+    },
+    "base": {
+     "trades": 2356,
+     "trades_per_day": 1.807,
+     "win_rate": 0.4189,
+     "avg_win_r": 1.338,
+     "avg_loss_r": -1.061,
+     "expectancy_r": -0.0563,
+     "profit_factor": 0.909,
+     "t_stat": -2.27,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 3.44,
+     "cost_share_of_r_median": 0.0873
+    },
+    "high": {
+     "trades": 2356,
+     "trades_per_day": 1.807,
+     "win_rate": 0.4172,
+     "avg_win_r": 1.253,
+     "avg_loss_r": -1.152,
+     "expectancy_r": -0.1487,
+     "profit_factor": 0.779,
+     "t_stat": -5.98,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 3.44,
+     "cost_share_of_r_median": 0.1747
+    }
+   },
+   "oos_yearly_expectancy_base": {
+    "2021": -0.1884,
+    "2022": -0.1103,
+    "2023": -0.1083,
+    "2024": 0.0626,
+    "2025": 0.0237,
+    "2026": 0.7715
+   },
+   "oos_share_profitable_years": 0.5,
+   "evidence_of_edge": false
+  },
+  "S1-ALN": {
+   "is": {
+    "gross": {
+     "trades": 4538,
+     "trades_per_day": 2.913,
+     "win_rate": 0.4138,
+     "avg_win_r": 1.391,
+     "avg_loss_r": -0.969,
+     "expectancy_r": 0.0075,
+     "profit_factor": 1.013,
+     "t_stat": 0.43,
+     "max_consecutive_losses": 15,
+     "median_stop_usd": 1.56,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 4538,
+     "trades_per_day": 2.913,
+     "win_rate": 0.4121,
+     "avg_win_r": 1.291,
+     "avg_loss_r": -1.071,
+     "expectancy_r": -0.0972,
+     "profit_factor": 0.846,
+     "t_stat": -5.52,
+     "max_consecutive_losses": 15,
+     "median_stop_usd": 1.56,
+     "cost_share_of_r_median": 0.0959
+    },
+    "base": {
+     "trades": 4538,
+     "trades_per_day": 2.913,
+     "win_rate": 0.4063,
+     "avg_win_r": 1.204,
+     "avg_loss_r": -1.164,
+     "expectancy_r": -0.202,
+     "profit_factor": 0.708,
+     "t_stat": -11.44,
+     "max_consecutive_losses": 15,
+     "median_stop_usd": 1.56,
+     "cost_share_of_r_median": 0.1918
+    },
+    "high": {
+     "trades": 4538,
+     "trades_per_day": 2.913,
+     "win_rate": 0.3978,
+     "avg_win_r": 1.017,
+     "avg_loss_r": -1.355,
+     "expectancy_r": -0.4116,
+     "profit_factor": 0.496,
+     "t_stat": -23.04,
+     "max_consecutive_losses": 15,
+     "median_stop_usd": 1.56,
+     "cost_share_of_r_median": 0.3837
+    }
+   },
+   "oos": {
+    "gross": {
+     "trades": 3591,
+     "trades_per_day": 2.754,
+     "win_rate": 0.4158,
+     "avg_win_r": 1.422,
+     "avg_loss_r": -0.977,
+     "expectancy_r": 0.0202,
+     "profit_factor": 1.035,
+     "t_stat": 1.01,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 2.99,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 3591,
+     "trades_per_day": 2.754,
+     "win_rate": 0.4144,
+     "avg_win_r": 1.37,
+     "avg_loss_r": -1.034,
+     "expectancy_r": -0.0381,
+     "profit_factor": 0.937,
+     "t_stat": -1.9,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 2.99,
+     "cost_share_of_r_median": 0.0502
+    },
+    "base": {
+     "trades": 3591,
+     "trades_per_day": 2.754,
+     "win_rate": 0.4135,
+     "avg_win_r": 1.316,
+     "avg_loss_r": -1.092,
+     "expectancy_r": -0.0963,
+     "profit_factor": 0.85,
+     "t_stat": -4.79,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 2.99,
+     "cost_share_of_r_median": 0.1005
+    },
+    "high": {
+     "trades": 3591,
+     "trades_per_day": 2.754,
+     "win_rate": 0.4116,
+     "avg_win_r": 1.208,
+     "avg_loss_r": -1.207,
+     "expectancy_r": -0.2129,
+     "profit_factor": 0.7,
+     "t_stat": -10.52,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 2.99,
+     "cost_share_of_r_median": 0.201
+    }
+   },
+   "oos_yearly_expectancy_base": {
+    "2021": -0.2125,
+    "2022": -0.1197,
+    "2023": -0.1004,
+    "2024": -0.0443,
+    "2025": -0.0228,
+    "2026": 0.5862
+   },
+   "oos_share_profitable_years": 0.17,
+   "evidence_of_edge": false
+  },
+  "S2-k1": {
+   "is": {
+    "gross": {
+     "trades": 1491,
+     "trades_per_day": 0.957,
+     "win_rate": 0.3541,
+     "avg_win_r": 1.93,
+     "avg_loss_r": -0.994,
+     "expectancy_r": 0.0414,
+     "profit_factor": 1.065,
+     "t_stat": 1.13,
+     "max_consecutive_losses": 22,
+     "median_stop_usd": 2.07,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 1491,
+     "trades_per_day": 0.957,
+     "win_rate": 0.3528,
+     "avg_win_r": 1.863,
+     "avg_loss_r": -1.064,
+     "expectancy_r": -0.0316,
+     "profit_factor": 0.954,
+     "t_stat": -0.86,
+     "max_consecutive_losses": 22,
+     "median_stop_usd": 2.07,
+     "cost_share_of_r_median": 0.0723
+    },
+    "base": {
+     "trades": 1491,
+     "trades_per_day": 0.957,
+     "win_rate": 0.3521,
+     "avg_win_r": 1.792,
+     "avg_loss_r": -1.135,
+     "expectancy_r": -0.1046,
+     "profit_factor": 0.858,
+     "t_stat": -2.86,
+     "max_consecutive_losses": 22,
+     "median_stop_usd": 2.07,
+     "cost_share_of_r_median": 0.1446
+    },
+    "high": {
+     "trades": 1491,
+     "trades_per_day": 0.957,
+     "win_rate": 0.3514,
+     "avg_win_r": 1.646,
+     "avg_loss_r": -1.278,
+     "expectancy_r": -0.2506,
+     "profit_factor": 0.698,
+     "t_stat": -6.85,
+     "max_consecutive_losses": 22,
+     "median_stop_usd": 2.07,
+     "cost_share_of_r_median": 0.2892
+    }
+   },
+   "oos": {
+    "gross": {
+     "trades": 1136,
+     "trades_per_day": 0.871,
+     "win_rate": 0.3583,
+     "avg_win_r": 1.88,
+     "avg_loss_r": -0.995,
+     "expectancy_r": 0.0352,
+     "profit_factor": 1.055,
+     "t_stat": 0.85,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 4.31,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 1136,
+     "trades_per_day": 0.871,
+     "win_rate": 0.3574,
+     "avg_win_r": 1.85,
+     "avg_loss_r": -1.03,
+     "expectancy_r": -0.0007,
+     "profit_factor": 0.999,
+     "t_stat": -0.02,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 4.31,
+     "cost_share_of_r_median": 0.0348
+    },
+    "base": {
+     "trades": 1136,
+     "trades_per_day": 0.871,
+     "win_rate": 0.3565,
+     "avg_win_r": 1.82,
+     "avg_loss_r": -1.065,
+     "expectancy_r": -0.0367,
+     "profit_factor": 0.946,
+     "t_stat": -0.88,
+     "max_consecutive_losses": 14,
+     "median_stop_usd": 4.31,
+     "cost_share_of_r_median": 0.0697
+    },
+    "high": {
+     "trades": 1136,
+     "trades_per_day": 0.871,
+     "win_rate": 0.3539,
+     "avg_win_r": 1.764,
+     "avg_loss_r": -1.134,
+     "expectancy_r": -0.1086,
+     "profit_factor": 0.852,
+     "t_stat": -2.61,
+     "max_consecutive_losses": 14,
+     "median_stop_usd": 4.31,
+     "cost_share_of_r_median": 0.1394
+    }
+   },
+   "oos_yearly_expectancy_base": {
+    "2021": -0.1516,
+    "2022": -0.053,
+    "2023": -0.0228,
+    "2024": -0.024,
+    "2025": 0.0907,
+    "2026": -0.6487
+   },
+   "oos_share_profitable_years": 0.17,
+   "evidence_of_edge": false
+  },
+  "S2-k3": {
+   "is": {
+    "gross": {
+     "trades": 3693,
+     "trades_per_day": 2.37,
+     "win_rate": 0.3802,
+     "avg_win_r": 1.637,
+     "avg_loss_r": -0.937,
+     "expectancy_r": 0.0414,
+     "profit_factor": 1.071,
+     "t_stat": 1.9,
+     "max_consecutive_losses": 15,
+     "median_stop_usd": 2.67,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 3693,
+     "trades_per_day": 2.37,
+     "win_rate": 0.3772,
+     "avg_win_r": 1.59,
+     "avg_loss_r": -0.992,
+     "expectancy_r": -0.018,
+     "profit_factor": 0.971,
+     "t_stat": -0.83,
+     "max_consecutive_losses": 15,
+     "median_stop_usd": 2.67,
+     "cost_share_of_r_median": 0.0562
+    },
+    "base": {
+     "trades": 3693,
+     "trades_per_day": 2.37,
+     "win_rate": 0.3734,
+     "avg_win_r": 1.546,
+     "avg_loss_r": -1.045,
+     "expectancy_r": -0.0775,
+     "profit_factor": 0.882,
+     "t_stat": -3.56,
+     "max_consecutive_losses": 15,
+     "median_stop_usd": 2.67,
+     "cost_share_of_r_median": 0.1123
+    },
+    "high": {
+     "trades": 3693,
+     "trades_per_day": 2.37,
+     "win_rate": 0.365,
+     "avg_win_r": 1.461,
+     "avg_loss_r": -1.149,
+     "expectancy_r": -0.1963,
+     "profit_factor": 0.731,
+     "t_stat": -9.03,
+     "max_consecutive_losses": 15,
+     "median_stop_usd": 2.67,
+     "cost_share_of_r_median": 0.2247
+    }
+   },
+   "oos": {
+    "gross": {
+     "trades": 2793,
+     "trades_per_day": 2.142,
+     "win_rate": 0.3749,
+     "avg_win_r": 1.577,
+     "avg_loss_r": -0.935,
+     "expectancy_r": 0.0063,
+     "profit_factor": 1.011,
+     "t_stat": 0.26,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 5.46,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 2793,
+     "trades_per_day": 2.142,
+     "win_rate": 0.3731,
+     "avg_win_r": 1.555,
+     "avg_loss_r": -0.963,
+     "expectancy_r": -0.0234,
+     "profit_factor": 0.961,
+     "t_stat": -0.96,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 5.46,
+     "cost_share_of_r_median": 0.0275
+    },
+    "base": {
+     "trades": 2793,
+     "trades_per_day": 2.142,
+     "win_rate": 0.3695,
+     "avg_win_r": 1.542,
+     "avg_loss_r": -0.988,
+     "expectancy_r": -0.0532,
+     "profit_factor": 0.915,
+     "t_stat": -2.17,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 5.46,
+     "cost_share_of_r_median": 0.055
+    },
+    "high": {
+     "trades": 2793,
+     "trades_per_day": 2.142,
+     "win_rate": 0.3634,
+     "avg_win_r": 1.509,
+     "avg_loss_r": -1.039,
+     "expectancy_r": -0.1127,
+     "profit_factor": 0.83,
+     "t_stat": -4.59,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 5.46,
+     "cost_share_of_r_median": 0.1099
+    }
+   },
+   "oos_yearly_expectancy_base": {
+    "2021": -0.0852,
+    "2022": -0.0501,
+    "2023": -0.0673,
+    "2024": -0.0509,
+    "2025": -0.0146,
+    "2026": -0.1175
+   },
+   "oos_share_profitable_years": 0.0,
+   "evidence_of_edge": false
+  },
+  "S2-k5": {
+   "is": {
+    "gross": {
+     "trades": 4013,
+     "trades_per_day": 2.576,
+     "win_rate": 0.3872,
+     "avg_win_r": 1.569,
+     "avg_loss_r": -0.92,
+     "expectancy_r": 0.044,
+     "profit_factor": 1.078,
+     "t_stat": 2.15,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 2.79,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 4013,
+     "trades_per_day": 2.576,
+     "win_rate": 0.3825,
+     "avg_win_r": 1.531,
+     "avg_loss_r": -0.97,
+     "expectancy_r": -0.0135,
+     "profit_factor": 0.977,
+     "t_stat": -0.66,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 2.79,
+     "cost_share_of_r_median": 0.0538
+    },
+    "base": {
+     "trades": 4013,
+     "trades_per_day": 2.576,
+     "win_rate": 0.378,
+     "avg_win_r": 1.492,
+     "avg_loss_r": -1.021,
+     "expectancy_r": -0.071,
+     "profit_factor": 0.888,
+     "t_stat": -3.47,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 2.79,
+     "cost_share_of_r_median": 0.1077
+    },
+    "high": {
+     "trades": 4013,
+     "trades_per_day": 2.576,
+     "win_rate": 0.3691,
+     "avg_win_r": 1.412,
+     "avg_loss_r": -1.121,
+     "expectancy_r": -0.1861,
+     "profit_factor": 0.737,
+     "t_stat": -9.08,
+     "max_consecutive_losses": 14,
+     "median_stop_usd": 2.79,
+     "cost_share_of_r_median": 0.2154
+    }
+   },
+   "oos": {
+    "gross": {
+     "trades": 3003,
+     "trades_per_day": 2.303,
+     "win_rate": 0.3849,
+     "avg_win_r": 1.507,
+     "avg_loss_r": -0.919,
+     "expectancy_r": 0.0146,
+     "profit_factor": 1.026,
+     "t_stat": 0.63,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 5.65,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 3003,
+     "trades_per_day": 2.303,
+     "win_rate": 0.3823,
+     "avg_win_r": 1.489,
+     "avg_loss_r": -0.945,
+     "expectancy_r": -0.0144,
+     "profit_factor": 0.975,
+     "t_stat": -0.62,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 5.65,
+     "cost_share_of_r_median": 0.0265
+    },
+    "base": {
+     "trades": 3003,
+     "trades_per_day": 2.303,
+     "win_rate": 0.379,
+     "avg_win_r": 1.474,
+     "avg_loss_r": -0.97,
+     "expectancy_r": -0.0434,
+     "profit_factor": 0.928,
+     "t_stat": -1.87,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 5.65,
+     "cost_share_of_r_median": 0.0531
+    },
+    "high": {
+     "trades": 3003,
+     "trades_per_day": 2.303,
+     "win_rate": 0.3716,
+     "avg_win_r": 1.447,
+     "avg_loss_r": -1.017,
+     "expectancy_r": -0.1014,
+     "profit_factor": 0.841,
+     "t_stat": -4.36,
+     "max_consecutive_losses": 13,
+     "median_stop_usd": 5.65,
+     "cost_share_of_r_median": 0.1061
+    }
+   },
+   "oos_yearly_expectancy_base": {
+    "2021": -0.0733,
+    "2022": -0.0389,
+    "2023": -0.042,
+    "2024": -0.0426,
+    "2025": -0.0154,
+    "2026": -0.1175
+   },
+   "oos_share_profitable_years": 0.0,
+   "evidence_of_edge": false
+  },
+  "S3-k1": {
+   "is": {
+    "gross": {
+     "trades": 1500,
+     "trades_per_day": 0.963,
+     "win_rate": 0.4967,
+     "avg_win_r": 0.929,
+     "avg_loss_r": -0.918,
+     "expectancy_r": -0.0007,
+     "profit_factor": 0.998,
+     "t_stat": -0.03,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 1.45,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 1500,
+     "trades_per_day": 0.963,
+     "win_rate": 0.4893,
+     "avg_win_r": 0.838,
+     "avg_loss_r": -1.007,
+     "expectancy_r": -0.1042,
+     "profit_factor": 0.797,
+     "t_stat": -4.24,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 1.45,
+     "cost_share_of_r_median": 0.1035
+    },
+    "base": {
+     "trades": 1500,
+     "trades_per_day": 0.963,
+     "win_rate": 0.484,
+     "avg_win_r": 0.743,
+     "avg_loss_r": -1.099,
+     "expectancy_r": -0.2076,
+     "profit_factor": 0.634,
+     "t_stat": -8.43,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 1.45,
+     "cost_share_of_r_median": 0.207
+    },
+    "high": {
+     "trades": 1500,
+     "trades_per_day": 0.963,
+     "win_rate": 0.47,
+     "avg_win_r": 0.553,
+     "avg_loss_r": -1.273,
+     "expectancy_r": -0.4145,
+     "profit_factor": 0.386,
+     "t_stat": -16.66,
+     "max_consecutive_losses": 11,
+     "median_stop_usd": 1.45,
+     "cost_share_of_r_median": 0.414
+    }
+   },
+   "oos": {
+    "gross": {
+     "trades": 1140,
+     "trades_per_day": 0.874,
+     "win_rate": 0.4781,
+     "avg_win_r": 0.917,
+     "avg_loss_r": -0.903,
+     "expectancy_r": -0.0327,
+     "profit_factor": 0.93,
+     "t_stat": -1.17,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 3.05,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 1140,
+     "trades_per_day": 0.874,
+     "win_rate": 0.4763,
+     "avg_win_r": 0.868,
+     "avg_loss_r": -0.949,
+     "expectancy_r": -0.0835,
+     "profit_factor": 0.832,
+     "t_stat": -3.0,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 3.05,
+     "cost_share_of_r_median": 0.0492
+    },
+    "base": {
+     "trades": 1140,
+     "trades_per_day": 0.874,
+     "win_rate": 0.4719,
+     "avg_win_r": 0.824,
+     "avg_loss_r": -0.991,
+     "expectancy_r": -0.1342,
+     "profit_factor": 0.743,
+     "t_stat": -4.82,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 3.05,
+     "cost_share_of_r_median": 0.0984
+    },
+    "high": {
+     "trades": 1140,
+     "trades_per_day": 0.874,
+     "win_rate": 0.4667,
+     "avg_win_r": 0.729,
+     "avg_loss_r": -1.08,
+     "expectancy_r": -0.2357,
+     "profit_factor": 0.591,
+     "t_stat": -8.46,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 3.05,
+     "cost_share_of_r_median": 0.1967
+    }
+   },
+   "oos_yearly_expectancy_base": {
+    "2021": -0.0327,
+    "2022": -0.1953,
+    "2023": -0.1308,
+    "2024": -0.2136,
+    "2025": -0.0974,
+    "2026": -0.1489
+   },
+   "oos_share_profitable_years": 0.0,
+   "evidence_of_edge": false
+  },
+  "S3-k3": {
+   "is": {
+    "gross": {
+     "trades": 4495,
+     "trades_per_day": 2.885,
+     "win_rate": 0.4921,
+     "avg_win_r": 0.892,
+     "avg_loss_r": -0.904,
+     "expectancy_r": -0.0197,
+     "profit_factor": 0.957,
+     "t_stat": -1.42,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 1.67,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 4495,
+     "trades_per_day": 2.885,
+     "win_rate": 0.4839,
+     "avg_win_r": 0.816,
+     "avg_loss_r": -0.979,
+     "expectancy_r": -0.1104,
+     "profit_factor": 0.782,
+     "t_stat": -7.91,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 1.67,
+     "cost_share_of_r_median": 0.0899
+    },
+    "base": {
+     "trades": 4495,
+     "trades_per_day": 2.885,
+     "win_rate": 0.4754,
+     "avg_win_r": 0.739,
+     "avg_loss_r": -1.053,
+     "expectancy_r": -0.201,
+     "profit_factor": 0.636,
+     "t_stat": -14.38,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 1.67,
+     "cost_share_of_r_median": 0.1798
+    },
+    "high": {
+     "trades": 4495,
+     "trades_per_day": 2.885,
+     "win_rate": 0.4563,
+     "avg_win_r": 0.586,
+     "avg_loss_r": -1.195,
+     "expectancy_r": -0.3823,
+     "profit_factor": 0.411,
+     "t_stat": -27.08,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 1.67,
+     "cost_share_of_r_median": 0.3597
+    }
+   },
+   "oos": {
+    "gross": {
+     "trades": 3415,
+     "trades_per_day": 2.619,
+     "win_rate": 0.5034,
+     "avg_win_r": 0.888,
+     "avg_loss_r": -0.895,
+     "expectancy_r": 0.0025,
+     "profit_factor": 1.006,
+     "t_stat": 0.16,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 3.46,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 3415,
+     "trades_per_day": 2.619,
+     "win_rate": 0.4981,
+     "avg_win_r": 0.852,
+     "avg_loss_r": -0.931,
+     "expectancy_r": -0.0428,
+     "profit_factor": 0.908,
+     "t_stat": -2.69,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 3.46,
+     "cost_share_of_r_median": 0.0433
+    },
+    "base": {
+     "trades": 3415,
+     "trades_per_day": 2.619,
+     "win_rate": 0.4928,
+     "avg_win_r": 0.816,
+     "avg_loss_r": -0.967,
+     "expectancy_r": -0.0882,
+     "profit_factor": 0.82,
+     "t_stat": -5.54,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 3.46,
+     "cost_share_of_r_median": 0.0866
+    },
+    "high": {
+     "trades": 3415,
+     "trades_per_day": 2.619,
+     "win_rate": 0.4826,
+     "avg_win_r": 0.742,
+     "avg_loss_r": -1.038,
+     "expectancy_r": -0.1789,
+     "profit_factor": 0.667,
+     "t_stat": -11.2,
+     "max_consecutive_losses": 10,
+     "median_stop_usd": 3.46,
+     "cost_share_of_r_median": 0.1732
+    }
+   },
+   "oos_yearly_expectancy_base": {
+    "2021": -0.0509,
+    "2022": -0.1274,
+    "2023": -0.0637,
+    "2024": -0.1345,
+    "2025": -0.0567,
+    "2026": 0.0501
+   },
+   "oos_share_profitable_years": 0.17,
+   "evidence_of_edge": false
+  },
+  "S3-k5": {
+   "is": {
+    "gross": {
+     "trades": 7348,
+     "trades_per_day": 4.716,
+     "win_rate": 0.4995,
+     "avg_win_r": 0.883,
+     "avg_loss_r": -0.897,
+     "expectancy_r": -0.0077,
+     "profit_factor": 0.983,
+     "t_stat": -0.71,
+     "max_consecutive_losses": 11,
+     "median_stop_usd": 1.88,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 7348,
+     "trades_per_day": 4.716,
+     "win_rate": 0.4914,
+     "avg_win_r": 0.815,
+     "avg_loss_r": -0.964,
+     "expectancy_r": -0.0898,
+     "profit_factor": 0.817,
+     "t_stat": -8.28,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 1.88,
+     "cost_share_of_r_median": 0.0796
+    },
+    "base": {
+     "trades": 7348,
+     "trades_per_day": 4.716,
+     "win_rate": 0.4822,
+     "avg_win_r": 0.748,
+     "avg_loss_r": -1.029,
+     "expectancy_r": -0.172,
+     "profit_factor": 0.677,
+     "t_stat": -15.8,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 1.88,
+     "cost_share_of_r_median": 0.1592
+    },
+    "high": {
+     "trades": 7348,
+     "trades_per_day": 4.716,
+     "win_rate": 0.4623,
+     "avg_win_r": 0.614,
+     "avg_loss_r": -1.153,
+     "expectancy_r": -0.3362,
+     "profit_factor": 0.458,
+     "t_stat": -30.61,
+     "max_consecutive_losses": 14,
+     "median_stop_usd": 1.88,
+     "cost_share_of_r_median": 0.3184
+    }
+   },
+   "oos": {
+    "gross": {
+     "trades": 5569,
+     "trades_per_day": 4.271,
+     "win_rate": 0.4979,
+     "avg_win_r": 0.884,
+     "avg_loss_r": -0.893,
+     "expectancy_r": -0.0083,
+     "profit_factor": 0.981,
+     "t_stat": -0.67,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 3.86,
+     "cost_share_of_r_median": 0.0
+    },
+    "low": {
+     "trades": 5569,
+     "trades_per_day": 4.271,
+     "win_rate": 0.4927,
+     "avg_win_r": 0.852,
+     "avg_loss_r": -0.925,
+     "expectancy_r": -0.0496,
+     "profit_factor": 0.894,
+     "t_stat": -3.99,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 3.86,
+     "cost_share_of_r_median": 0.0388
+    },
+    "base": {
+     "trades": 5569,
+     "trades_per_day": 4.271,
+     "win_rate": 0.4873,
+     "avg_win_r": 0.82,
+     "avg_loss_r": -0.957,
+     "expectancy_r": -0.0908,
+     "profit_factor": 0.815,
+     "t_stat": -7.3,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 3.86,
+     "cost_share_of_r_median": 0.0776
+    },
+    "high": {
+     "trades": 5569,
+     "trades_per_day": 4.271,
+     "win_rate": 0.4793,
+     "avg_win_r": 0.751,
+     "avg_loss_r": -1.024,
+     "expectancy_r": -0.1734,
+     "profit_factor": 0.675,
+     "t_stat": -13.9,
+     "max_consecutive_losses": 12,
+     "median_stop_usd": 3.86,
+     "cost_share_of_r_median": 0.1553
+    }
+   },
+   "oos_yearly_expectancy_base": {
+    "2021": -0.0936,
+    "2022": -0.1179,
+    "2023": -0.0917,
+    "2024": -0.1222,
+    "2025": -0.0321,
+    "2026": 0.0362
+   },
+   "oos_share_profitable_years": 0.17,
+   "evidence_of_edge": false
+  }
+ },
+ "walk_forward": {
+  "S2-k1": {
+   "windows": [
+    {
+     "test_start": "2017-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": 0.033,
+     "test_trades": 125,
+     "test_expectancy_r": -0.118
+    },
+    {
+     "test_start": "2017-07-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0214,
+     "test_trades": 125,
+     "test_expectancy_r": -0.098
+    },
+    {
+     "test_start": "2018-01-01",
+     "combo": "n10_tp1.5",
+     "train_expectancy_r": -0.0299,
+     "test_trades": 125,
+     "test_expectancy_r": -0.14
+    },
+    {
+     "test_start": "2018-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": 0.0053,
+     "test_trades": 125,
+     "test_expectancy_r": 0.0008
+    },
+    {
+     "test_start": "2019-01-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0107,
+     "test_trades": 124,
+     "test_expectancy_r": -0.341
+    },
+    {
+     "test_start": "2019-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0661,
+     "test_trades": 126,
+     "test_expectancy_r": -0.03
+    },
+    {
+     "test_start": "2020-01-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0699,
+     "test_trades": 125,
+     "test_expectancy_r": 0.0893
+    },
+    {
+     "test_start": "2020-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0696,
+     "test_trades": 124,
+     "test_expectancy_r": -0.261
+    },
+    {
+     "test_start": "2021-01-01",
+     "combo": "n20_tp1.5",
+     "train_expectancy_r": -0.0862,
+     "test_trades": 124,
+     "test_expectancy_r": -0.0763
+    },
+    {
+     "test_start": "2021-07-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0402,
+     "test_trades": 127,
+     "test_expectancy_r": -0.24
+    },
+    {
+     "test_start": "2022-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0704,
+     "test_trades": 124,
+     "test_expectancy_r": -0.0554
+    },
+    {
+     "test_start": "2022-07-01",
+     "combo": "n20_tp2.0",
+     "train_expectancy_r": -0.0744,
+     "test_trades": 126,
+     "test_expectancy_r": -0.1716
+    },
+    {
+     "test_start": "2023-01-01",
+     "combo": "n20_tp2.0",
+     "train_expectancy_r": -0.1023,
+     "test_trades": 30,
+     "test_expectancy_r": -0.3205
+    },
+    {
+     "test_start": "2023-07-01",
+     "combo": "n10_tp1.5",
+     "train_expectancy_r": -0.1231,
+     "test_trades": 105,
+     "test_expectancy_r": -0.0172
+    },
+    {
+     "test_start": "2024-01-01",
+     "combo": "n20_tp1.5",
+     "train_expectancy_r": -0.0347,
+     "test_trades": 123,
+     "test_expectancy_r": 0.1549
+    },
+    {
+     "test_start": "2024-07-01",
+     "combo": "n20_tp1.5",
+     "train_expectancy_r": -0.0053,
+     "test_trades": 126,
+     "test_expectancy_r": -0.1069
+    },
+    {
+     "test_start": "2025-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": 0.0022,
+     "test_trades": 123,
+     "test_expectancy_r": 0.0802
+    },
+    {
+     "test_start": "2025-07-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": 0.0322,
+     "test_trades": 124,
+     "test_expectancy_r": 0.1599
+    },
+    {
+     "test_start": "2026-01-01",
+     "combo": "n40_tp3.0",
+     "train_expectancy_r": 0.0863,
+     "test_trades": 6,
+     "test_expectancy_r": -0.3363
+    }
+   ],
+   "wfa_oos_base": {
+    "trades": 2137,
+    "trades_per_day": null,
+    "win_rate": 0.3467,
+    "avg_win_r": 1.863,
+    "avg_loss_r": -1.102,
+    "expectancy_r": -0.0741,
+    "profit_factor": 0.897,
+    "t_stat": -2.33,
+    "max_consecutive_losses": 29,
+    "median_stop_usd": 3.15,
+    "cost_share_of_r_median": 0.0952
+   },
+   "mean_train_expectancy_r": -0.034,
+   "wfa_efficiency": null,
+   "passes_wfa_criterion": false
+  },
+  "S2-k3": {
+   "windows": [
+    {
+     "test_start": "2017-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0519,
+     "test_trades": 349,
+     "test_expectancy_r": -0.1308
+    },
+    {
+     "test_start": "2017-07-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0724,
+     "test_trades": 351,
+     "test_expectancy_r": -0.1289
+    },
+    {
+     "test_start": "2018-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.094,
+     "test_trades": 345,
+     "test_expectancy_r": -0.0376
+    },
+    {
+     "test_start": "2018-07-01",
+     "combo": "n20_tp2.0",
+     "train_expectancy_r": -0.0824,
+     "test_trades": 303,
+     "test_expectancy_r": -0.0451
+    },
+    {
+     "test_start": "2019-01-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0478,
+     "test_trades": 299,
+     "test_expectancy_r": -0.2072
+    },
+    {
+     "test_start": "2019-07-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0532,
+     "test_trades": 304,
+     "test_expectancy_r": -0.0532
+    },
+    {
+     "test_start": "2020-01-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0366,
+     "test_trades": 305,
+     "test_expectancy_r": 0.0511
+    },
+    {
+     "test_start": "2020-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0264,
+     "test_trades": 311,
+     "test_expectancy_r": -0.0689
+    },
+    {
+     "test_start": "2021-01-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0343,
+     "test_trades": 306,
+     "test_expectancy_r": -0.0259
+    },
+    {
+     "test_start": "2021-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0056,
+     "test_trades": 331,
+     "test_expectancy_r": -0.0969
+    },
+    {
+     "test_start": "2022-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0337,
+     "test_trades": 349,
+     "test_expectancy_r": -0.0425
+    },
+    {
+     "test_start": "2022-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0332,
+     "test_trades": 325,
+     "test_expectancy_r": -0.0846
+    },
+    {
+     "test_start": "2023-01-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0376,
+     "test_trades": 79,
+     "test_expectancy_r": -0.2794
+    },
+    {
+     "test_start": "2023-07-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0546,
+     "test_trades": 243,
+     "test_expectancy_r": -0.071
+    },
+    {
+     "test_start": "2024-01-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0206,
+     "test_trades": 281,
+     "test_expectancy_r": 0.0924
+    },
+    {
+     "test_start": "2024-07-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0126,
+     "test_trades": 293,
+     "test_expectancy_r": -0.1305
+    },
+    {
+     "test_start": "2025-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0377,
+     "test_trades": 331,
+     "test_expectancy_r": -0.0826
+    },
+    {
+     "test_start": "2025-07-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0354,
+     "test_trades": 328,
+     "test_expectancy_r": -0.0371
+    },
+    {
+     "test_start": "2026-01-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": 0.0012,
+     "test_trades": 14,
+     "test_expectancy_r": -0.095
+    }
+   ],
+   "wfa_oos_base": {
+    "trades": 5447,
+    "trades_per_day": null,
+    "win_rate": 0.3382,
+    "avg_win_r": 1.792,
+    "avg_loss_r": -1.02,
+    "expectancy_r": -0.0691,
+    "profit_factor": 0.898,
+    "t_stat": -3.53,
+    "max_consecutive_losses": 17,
+    "median_stop_usd": 3.9,
+    "cost_share_of_r_median": 0.0768
+   },
+   "mean_train_expectancy_r": -0.0405,
+   "wfa_efficiency": null,
+   "passes_wfa_criterion": false
+  },
+  "S2-k5": {
+   "windows": [
+    {
+     "test_start": "2017-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.056,
+     "test_trades": 418,
+     "test_expectancy_r": -0.1211
+    },
+    {
+     "test_start": "2017-07-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0705,
+     "test_trades": 410,
+     "test_expectancy_r": -0.0977
+    },
+    {
+     "test_start": "2018-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0808,
+     "test_trades": 415,
+     "test_expectancy_r": -0.04
+    },
+    {
+     "test_start": "2018-07-01",
+     "combo": "n20_tp2.0",
+     "train_expectancy_r": -0.0776,
+     "test_trades": 328,
+     "test_expectancy_r": -0.0259
+    },
+    {
+     "test_start": "2019-01-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0498,
+     "test_trades": 317,
+     "test_expectancy_r": -0.2161
+    },
+    {
+     "test_start": "2019-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0554,
+     "test_trades": 384,
+     "test_expectancy_r": 0.0164
+    },
+    {
+     "test_start": "2020-01-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0309,
+     "test_trades": 331,
+     "test_expectancy_r": 0.0474
+    },
+    {
+     "test_start": "2020-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0182,
+     "test_trades": 346,
+     "test_expectancy_r": -0.0582
+    },
+    {
+     "test_start": "2021-01-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0295,
+     "test_trades": 336,
+     "test_expectancy_r": -0.006
+    },
+    {
+     "test_start": "2021-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0001,
+     "test_trades": 385,
+     "test_expectancy_r": -0.1079
+    },
+    {
+     "test_start": "2022-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0264,
+     "test_trades": 417,
+     "test_expectancy_r": -0.0636
+    },
+    {
+     "test_start": "2022-07-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0351,
+     "test_trades": 369,
+     "test_expectancy_r": -0.0415
+    },
+    {
+     "test_start": "2023-01-01",
+     "combo": "n10_tp3.0",
+     "train_expectancy_r": -0.0312,
+     "test_trades": 91,
+     "test_expectancy_r": -0.2661
+    },
+    {
+     "test_start": "2023-07-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0556,
+     "test_trades": 254,
+     "test_expectancy_r": -0.0432
+    },
+    {
+     "test_start": "2024-01-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0151,
+     "test_trades": 293,
+     "test_expectancy_r": 0.0942
+    },
+    {
+     "test_start": "2024-07-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0061,
+     "test_trades": 309,
+     "test_expectancy_r": -0.1223
+    },
+    {
+     "test_start": "2025-01-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0305,
+     "test_trades": 380,
+     "test_expectancy_r": -0.1063
+    },
+    {
+     "test_start": "2025-07-01",
+     "combo": "n10_tp2.0",
+     "train_expectancy_r": -0.0373,
+     "test_trades": 385,
+     "test_expectancy_r": 0.0017
+    },
+    {
+     "test_start": "2026-01-01",
+     "combo": "n20_tp3.0",
+     "train_expectancy_r": -0.0006,
+     "test_trades": 14,
+     "test_expectancy_r": -0.095
+    }
+   ],
+   "wfa_oos_base": {
+    "trades": 6182,
+    "trades_per_day": null,
+    "win_rate": 0.3496,
+    "avg_win_r": 1.681,
+    "avg_loss_r": -0.991,
+    "expectancy_r": -0.0573,
+    "profit_factor": 0.911,
+    "t_stat": -3.2,
+    "max_consecutive_losses": 17,
+    "median_stop_usd": 4.04,
+    "cost_share_of_r_median": 0.0743
+   },
+   "mean_train_expectancy_r": -0.0372,
+   "wfa_efficiency": null,
+   "passes_wfa_criterion": false
+  },
+  "S3-k1": {
+   "windows": [
+    {
+     "test_start": "2017-01-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.178,
+     "test_trades": 123,
+     "test_expectancy_r": -0.0478
+    },
+    {
+     "test_start": "2017-07-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.1275,
+     "test_trades": 124,
+     "test_expectancy_r": -0.2934
+    },
+    {
+     "test_start": "2018-01-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.1584,
+     "test_trades": 124,
+     "test_expectancy_r": -0.1755
+    },
+    {
+     "test_start": "2018-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1841,
+     "test_trades": 123,
+     "test_expectancy_r": -0.1991
+    },
+    {
+     "test_start": "2019-01-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.1428,
+     "test_trades": 122,
+     "test_expectancy_r": -0.2597
+    },
+    {
+     "test_start": "2019-07-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.1997,
+     "test_trades": 126,
+     "test_expectancy_r": -0.1146
+    },
+    {
+     "test_start": "2020-01-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.1729,
+     "test_trades": 123,
+     "test_expectancy_r": -0.1853
+    },
+    {
+     "test_start": "2020-07-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.1753,
+     "test_trades": 121,
+     "test_expectancy_r": 0.141
+    },
+    {
+     "test_start": "2021-01-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.1054,
+     "test_trades": 124,
+     "test_expectancy_r": -0.1437
+    },
+    {
+     "test_start": "2021-07-01",
+     "combo": "t10_tp1.5",
+     "train_expectancy_r": -0.0633,
+     "test_trades": 127,
+     "test_expectancy_r": 0.0489
+    },
+    {
+     "test_start": "2022-01-01",
+     "combo": "t10_tp1.5",
+     "train_expectancy_r": -0.0217,
+     "test_trades": 124,
+     "test_expectancy_r": -0.174
+    },
+    {
+     "test_start": "2022-07-01",
+     "combo": "t10_tp1.5",
+     "train_expectancy_r": -0.015,
+     "test_trades": 126,
+     "test_expectancy_r": -0.2236
+    },
+    {
+     "test_start": "2023-01-01",
+     "combo": "t10_tp1.5",
+     "train_expectancy_r": -0.0912,
+     "test_trades": 31,
+     "test_expectancy_r": -0.0681
+    },
+    {
+     "test_start": "2023-07-01",
+     "combo": "t20_tp1.5",
+     "train_expectancy_r": -0.0742,
+     "test_trades": 105,
+     "test_expectancy_r": -0.0883
+    },
+    {
+     "test_start": "2024-01-01",
+     "combo": "t20_tp1.5",
+     "train_expectancy_r": -0.1117,
+     "test_trades": 123,
+     "test_expectancy_r": -0.3553
+    },
+    {
+     "test_start": "2024-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.125,
+     "test_trades": 126,
+     "test_expectancy_r": -0.1457
+    },
+    {
+     "test_start": "2025-01-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1268,
+     "test_trades": 123,
+     "test_expectancy_r": -0.1913
+    },
+    {
+     "test_start": "2025-07-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.1396,
+     "test_trades": 125,
+     "test_expectancy_r": 0.029
+    },
+    {
+     "test_start": "2026-01-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1113,
+     "test_trades": 6,
+     "test_expectancy_r": 0.1524
+    }
+   ],
+   "wfa_oos_base": {
+    "trades": 2126,
+    "trades_per_day": null,
+    "win_rate": 0.4581,
+    "avg_win_r": 0.918,
+    "avg_loss_r": -1.032,
+    "expectancy_r": -0.1384,
+    "profit_factor": 0.752,
+    "t_stat": -6.17,
+    "max_consecutive_losses": 12,
+    "median_stop_usd": 2.36,
+    "cost_share_of_r_median": 0.1272
+   },
+   "mean_train_expectancy_r": -0.1223,
+   "wfa_efficiency": null,
+   "passes_wfa_criterion": false
+  },
+  "S3-k3": {
+   "windows": [
+    {
+     "test_start": "2017-01-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1428,
+     "test_trades": 340,
+     "test_expectancy_r": -0.1032
+    },
+    {
+     "test_start": "2017-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1313,
+     "test_trades": 343,
+     "test_expectancy_r": -0.2001
+    },
+    {
+     "test_start": "2018-01-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1442,
+     "test_trades": 344,
+     "test_expectancy_r": -0.2641
+    },
+    {
+     "test_start": "2018-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1769,
+     "test_trades": 338,
+     "test_expectancy_r": -0.1994
+    },
+    {
+     "test_start": "2019-01-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1919,
+     "test_trades": 342,
+     "test_expectancy_r": -0.2787
+    },
+    {
+     "test_start": "2019-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.2357,
+     "test_trades": 350,
+     "test_expectancy_r": -0.1262
+    },
+    {
+     "test_start": "2020-01-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.2086,
+     "test_trades": 345,
+     "test_expectancy_r": -0.1088
+    },
+    {
+     "test_start": "2020-07-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.1667,
+     "test_trades": 332,
+     "test_expectancy_r": 0.0644
+    },
+    {
+     "test_start": "2021-01-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.1069,
+     "test_trades": 338,
+     "test_expectancy_r": -0.1014
+    },
+    {
+     "test_start": "2021-07-01",
+     "combo": "t5_tp1.5",
+     "train_expectancy_r": -0.0633,
+     "test_trades": 340,
+     "test_expectancy_r": -0.1042
+    },
+    {
+     "test_start": "2022-01-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.0562,
+     "test_trades": 338,
+     "test_expectancy_r": -0.0897
+    },
+    {
+     "test_start": "2022-07-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.0535,
+     "test_trades": 347,
+     "test_expectancy_r": -0.1446
+    },
+    {
+     "test_start": "2023-01-01",
+     "combo": "t10_tp1.5",
+     "train_expectancy_r": -0.0764,
+     "test_trades": 93,
+     "test_expectancy_r": -0.0031
+    },
+    {
+     "test_start": "2023-07-01",
+     "combo": "t10_tp1.5",
+     "train_expectancy_r": -0.0806,
+     "test_trades": 315,
+     "test_expectancy_r": -0.1086
+    },
+    {
+     "test_start": "2024-01-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.0787,
+     "test_trades": 345,
+     "test_expectancy_r": -0.1212
+    },
+    {
+     "test_start": "2024-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.0839,
+     "test_trades": 354,
+     "test_expectancy_r": -0.1359
+    },
+    {
+     "test_start": "2025-01-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.072,
+     "test_trades": 342,
+     "test_expectancy_r": -0.1287
+    },
+    {
+     "test_start": "2025-07-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.0901,
+     "test_trades": 345,
+     "test_expectancy_r": 0.0941
+    },
+    {
+     "test_start": "2026-01-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.062,
+     "test_trades": 16,
+     "test_expectancy_r": -0.1008
+    }
+   ],
+   "wfa_oos_base": {
+    "trades": 5907,
+    "trades_per_day": null,
+    "win_rate": 0.4984,
+    "avg_win_r": 0.754,
+    "avg_loss_r": -0.987,
+    "expectancy_r": -0.1194,
+    "profit_factor": 0.759,
+    "t_stat": -9.83,
+    "max_consecutive_losses": 11,
+    "median_stop_usd": 2.88,
+    "cost_share_of_r_median": 0.1043
+   },
+   "mean_train_expectancy_r": -0.1169,
+   "wfa_efficiency": null,
+   "passes_wfa_criterion": false
+  },
+  "S3-k5": {
+   "windows": [
+    {
+     "test_start": "2017-01-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1367,
+     "test_trades": 462,
+     "test_expectancy_r": -0.1127
+    },
+    {
+     "test_start": "2017-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.134,
+     "test_trades": 457,
+     "test_expectancy_r": -0.1635
+    },
+    {
+     "test_start": "2018-01-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1353,
+     "test_trades": 485,
+     "test_expectancy_r": -0.2512
+    },
+    {
+     "test_start": "2018-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1699,
+     "test_trades": 458,
+     "test_expectancy_r": -0.2037
+    },
+    {
+     "test_start": "2019-01-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.1836,
+     "test_trades": 470,
+     "test_expectancy_r": -0.2521
+    },
+    {
+     "test_start": "2019-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.2184,
+     "test_trades": 485,
+     "test_expectancy_r": -0.1344
+    },
+    {
+     "test_start": "2020-01-01",
+     "combo": "t10_tp1.5",
+     "train_expectancy_r": -0.2002,
+     "test_trades": 607,
+     "test_expectancy_r": -0.0734
+    },
+    {
+     "test_start": "2020-07-01",
+     "combo": "t10_tp1.0",
+     "train_expectancy_r": -0.1581,
+     "test_trades": 607,
+     "test_expectancy_r": -0.0737
+    },
+    {
+     "test_start": "2021-01-01",
+     "combo": "t10_tp1.5",
+     "train_expectancy_r": -0.1107,
+     "test_trades": 592,
+     "test_expectancy_r": -0.124
+    },
+    {
+     "test_start": "2021-07-01",
+     "combo": "t10_tp0.75",
+     "train_expectancy_r": -0.0839,
+     "test_trades": 620,
+     "test_expectancy_r": -0.1039
+    },
+    {
+     "test_start": "2022-01-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.0669,
+     "test_trades": 461,
+     "test_expectancy_r": -0.0877
+    },
+    {
+     "test_start": "2022-07-01",
+     "combo": "t5_tp0.75",
+     "train_expectancy_r": -0.0647,
+     "test_trades": 488,
+     "test_expectancy_r": -0.1494
+    },
+    {
+     "test_start": "2023-01-01",
+     "combo": "t20_tp1.5",
+     "train_expectancy_r": -0.0889,
+     "test_trades": 155,
+     "test_expectancy_r": 0.0132
+    },
+    {
+     "test_start": "2023-07-01",
+     "combo": "t20_tp1.5",
+     "train_expectancy_r": -0.0864,
+     "test_trades": 525,
+     "test_expectancy_r": -0.104
+    },
+    {
+     "test_start": "2024-01-01",
+     "combo": "t10_tp1.5",
+     "train_expectancy_r": -0.0932,
+     "test_trades": 597,
+     "test_expectancy_r": -0.2068
+    },
+    {
+     "test_start": "2024-07-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.099,
+     "test_trades": 498,
+     "test_expectancy_r": -0.0839
+    },
+    {
+     "test_start": "2025-01-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.0787,
+     "test_trades": 458,
+     "test_expectancy_r": -0.0714
+    },
+    {
+     "test_start": "2025-07-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.08,
+     "test_trades": 480,
+     "test_expectancy_r": 0.0719
+    },
+    {
+     "test_start": "2026-01-01",
+     "combo": "t5_tp1.0",
+     "train_expectancy_r": -0.047,
+     "test_trades": 20,
+     "test_expectancy_r": 0.0804
+    }
+   ],
+   "wfa_oos_base": {
+    "trades": 8925,
+    "trades_per_day": null,
+    "win_rate": 0.4969,
+    "avg_win_r": 0.742,
+    "avg_loss_r": -0.973,
+    "expectancy_r": -0.1211,
+    "profit_factor": 0.753,
+    "t_stat": -12.43,
+    "max_consecutive_losses": 18,
+    "median_stop_usd": 3.07,
+    "cost_share_of_r_median": 0.0979
+   },
+   "mean_train_expectancy_r": -0.1177,
+   "wfa_efficiency": null,
+   "passes_wfa_criterion": false
+  }
+ }
+}

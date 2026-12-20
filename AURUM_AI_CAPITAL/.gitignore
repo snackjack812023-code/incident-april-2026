@@ -30,6 +30,11 @@ logs/
 runtime/
 exports/
 
+# --- Research inputs (third-party market data; never committed) ---------------
+research/raw/
+research/work/
+*.parquet
+
 # --- Python ------------------------------------------------------------------
 __pycache__/
 *.py[cod]

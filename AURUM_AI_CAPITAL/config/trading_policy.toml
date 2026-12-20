@@ -1,7 +1,8 @@
 # =============================================================================
-# AURUM AI CAPITAL — Machine-Readable Trading Policy
+# AURUM AI CAPITAL — Machine-Readable Trading Policy (V2.0)
 # =============================================================================
-# Human-readable source of truth: docs/COMPANY_POLICY.md (rule IDs TP-01..TP-29)
+# Human-readable source of truth: docs/COMPANY_POLICY.md (rule IDs TP-01..TP-36)
+# and docs/RISK_MANAGEMENT_POLICY.md (control IDs RMP-01..RMP-20).
 #
 # GOVERNANCE
 # - This file is HUMAN-OWNED. AI agents must never create, edit or propose
@@ -10,17 +11,22 @@
 #   (docs/COMPANY_POLICY.md §12). From Phase 4 the Risk Engine verifies the
 #   SHA-256 of this file against the CEO-approved hash (AURUM_POLICY_SHA256)
 #   and refuses to start on mismatch.
-# - Hard limits are ALSO compiled into the Risk Engine as constants
-#   (1% max risk, mandatory stop loss, 1 trade/day ceiling, 5% DD ceiling,
-#   DEMO-only execution). This file can make the policy stricter, never looser.
-# - The whole file is DRAFT until the CEO approves version 1.0.0.
-#   Values in [operational] are CTO proposals: the CEO may amend any of them.
+# - Hard ceilings are ALSO compiled into the Risk Engine as constants
+#   (5% max risk per trade, 5 new trades per day, 3 open positions, 6% open
+#   risk, 30% drawdown limit, mandatory stop loss, DEMO-only execution).
+#   This file can make the policy stricter, never looser.
+# - V2.0 implements CEO Directive V2.0 (2026-12-20): risk profiles and
+#   multi-trade research in BACKTEST / SIMULATION / DEMO only. LIVE trading
+#   and any risk increase on a real-money account remain prohibited.
+# - The whole file is DRAFT until the CEO approves version 2.0.0.
 # =============================================================================
 
 [policy]
 id = "AURUM-TP"
-version = "1.0.0"
+version = "2.0.0"
 status = "DRAFT_PENDING_CEO_APPROVAL"   # -> "APPROVED" after CEO sign-off
+supersedes = "1.0.0"                    # v1.0.0 was a draft and was never approved
+directive = "CEO Directive V2.0 (2026-12-20)"
 approved_by = ""                        # filled on CEO approval
 approved_at_utc = ""                    # ISO-8601 UTC, filled on CEO approval
 
@@ -29,67 +35,162 @@ asset = "XAUUSD"                        # logical symbol; broker symbol is MT5_S
 platform = "MetaTrader 5"
 account_currency = "USD"                # verified against the broker account in Phase 2
 initial_capital_usd = 300.0
-long_term_goal_usd = 6000.0             # aspiration only: never a reason to raise risk
+research_target_usd = 6000.0            # TP-36: research target, never a reason to raise risk
+research_target_months = 6
+research_target_guaranteed = false
 default_operating_mode = "DEMO_MANUAL"
-allowed_operating_modes = ["SIMULATION", "DEMO_MANUAL", "DEMO_AUTO"]
+allowed_operating_modes = ["BACKTEST", "SIMULATION", "DEMO_MANUAL", "DEMO_AUTO"]
 allowed_account_trade_modes = ["DEMO"]  # MT5 ACCOUNT_TRADE_MODE allowed to execute
-live_trading_enabled = false            # TP-14: cannot be enabled in Phases 1-9
+supported_account_types = ["STANDARD", "CENT", "MICRO"]   # TP-11, TP-30: from real broker specs
+live_trading_enabled = false            # TP-14: no LIVE mode exists
+real_money_risk_increase_allowed = false   # TP-14 (CEO Directive V2.0 §9)
 
 # -----------------------------------------------------------------------------
-# CEO-MANDATED RULES (TP-01 .. TP-14)
+# CEO-MANDATED RULES (TP-01 .. TP-14), V2.0 wording
 # -----------------------------------------------------------------------------
 [ceo_mandated]
-max_new_trades_per_trading_day = 1          # TP-01
-default_risk_pct = 0.5                      # TP-02  % of risk base per trade
-hard_max_risk_pct = 1.0                     # TP-03  absolute ceiling, no override
-stop_loss_required = true                   # TP-04  server-side SL on every order
-martingale_allowed = false                  # TP-05
-revenge_trading_allowed = false             # TP-06
-averaging_down_allowed = false              # TP-07
-stop_loss_widening_allowed = false          # TP-08
-max_drawdown_pct_from_equity_hwm = 5.0      # TP-09
-no_trade_on_incomplete_data = true          # TP-10
-broker_spec_verification_required = true    # TP-11
-ai_may_modify_policy = false                # TP-12
-ai_may_bypass_risk_engine = false           # TP-12
-risk_engine_is_deterministic = true         # TP-13
-risk_engine_has_veto = true                 # TP-13
-demo_only_default = true                    # TP-14
-auto_enable_live_trading = false            # TP-14
+max_new_trades_per_trading_day_ceiling = 5   # TP-01  experiment cap 1..5, never above 5
+default_risk_profile = "CONSERVATIVE"        # TP-02  0.5% per trade unless an approved experiment says otherwise
+hard_max_risk_pct = 5.0                      # TP-03  absolute ceiling (research modes only)
+stop_loss_required = true                    # TP-04  server-side SL on every order
+stop_tightening_to_fit_size_allowed = false  # TP-04  never tighten a stop just to open an order
+martingale_allowed = false                   # TP-05
+revenge_trading_allowed = false              # TP-06
+averaging_down_allowed = false               # TP-07  no adding to a losing position
+stop_loss_widening_allowed = false           # TP-08
+drawdown_limit_test_levels_pct = [5.0, 10.0, 15.0, 20.0, 30.0]   # TP-09
+default_drawdown_limit_pct = 5.0             # TP-09  when no approved experiment sets a level
+hard_max_drawdown_limit_pct = 30.0           # TP-09  ceiling
+no_trade_on_incomplete_data = true           # TP-10
+broker_spec_verification_required = true     # TP-11
+ai_may_modify_policy = false                 # TP-12
+ai_may_bypass_risk_engine = false            # TP-12
+ai_may_increase_risk = false                 # TP-12  (CEO Directive V2.0 §4)
+ai_may_change_risk_profile = false           # TP-12  (CEO Directive V2.0 §4)
+risk_engine_is_deterministic = true          # TP-13
+risk_engine_has_veto = true                  # TP-13
+demo_only_default = true                     # TP-14
+auto_enable_live_trading = false             # TP-14
+new_risk_profiles_research_only = true       # TP-14  until evaluated and separately approved
 
 # -----------------------------------------------------------------------------
-# CTO-PROPOSED OPERATIONAL RULES (TP-15 .. TP-29), pending CEO approval
+# RISK PROFILES (TP-35, RMP-01). An experiment record selects ONE profile, one
+# trades-per-day cap (1..5) and one drawdown limit (TP-09 levels).
+# -----------------------------------------------------------------------------
+[risk_profiles.CONSERVATIVE]
+risk_pct = 0.5
+max_open_positions = 1
+allowed_modes = ["BACKTEST", "SIMULATION", "DEMO_MANUAL", "DEMO_AUTO"]
+
+[risk_profiles.BALANCED]
+risk_pct = 1.0
+max_open_positions = 2
+allowed_modes = ["BACKTEST", "SIMULATION", "DEMO_MANUAL", "DEMO_AUTO"]
+
+[risk_profiles.AGGRESSIVE]
+risk_pct = 2.0
+max_open_positions = 3
+allowed_modes = ["BACKTEST", "SIMULATION", "DEMO_MANUAL", "DEMO_AUTO"]
+
+[risk_profiles.EXTREME_RESEARCH]
+risk_pct_min = 3.0                           # the experiment record fixes one value in [3.0, 5.0]
+risk_pct_max = 5.0
+max_open_positions = 3
+allowed_modes = ["BACKTEST", "SIMULATION", "DEMO_MANUAL", "DEMO_AUTO"]
+
+[experiments]
+demo_requires_approved_experiment = true     # TP-35: profile, cap, DD limit, strategy version, dates
+min_trades_per_day_cap = 1                   # TP-01
+max_trades_per_day_cap = 5                   # TP-01
+escalation_cooling_off_hours = 72            # TP-29: moving to a riskier profile
+escalation_after_loss_allowed = false        # TP-29
+escalation_during_halt_allowed = false       # TP-29
+
+# -----------------------------------------------------------------------------
+# PROTECTION STACK (TP-18, TP-27, TP-32 .. TP-34; RMP-07 .. RMP-14)
+# -----------------------------------------------------------------------------
+[protection]
+aggregate_open_risk_multiple_of_trade_risk = 2.0   # TP-32
+aggregate_open_risk_hard_cap_pct = 6.0             # TP-32
+daily_loss_limit_multiple_of_trade_risk = 2.0      # TP-33  realised + floating vs start-of-day equity
+daily_loss_limit_hard_cap_pct = 10.0               # TP-33
+daily_loss_limit_action = "BLOCK_NEW_ENTRIES_FOR_DAY"
+consecutive_losses_for_cooldown = 3                # TP-18
+cooldown = "REST_OF_DAY_AND_NEXT_TRADING_DAY"      # TP-18
+dynamic_risk_reduction = [                         # TP-34  by drawdown as a share of the limit
+  { dd_share_of_limit = 0.333, risk_multiplier = 0.50 },
+  { dd_share_of_limit = 0.667, risk_multiplier = 0.25 },
+]
+equity_protection_trigger_multiple_of_start = 1.5  # TP-34  profit lock starts at +50%
+equity_protection_locked_share_of_gains = 0.5      # TP-34  floor = start + 50% of peak gains
+min_drawdown_limit_multiple_of_trade_risk = 3.0    # TP-09  coherence: limit >= 3 x risk per trade
+drawdown_warning_share_of_limit = 0.6              # TP-27
+drawdown_breach_action = "HALT_AND_FLATTEN"        # TP-27
+resume_after_halt_requires = "CEO"                 # TP-27
+min_trading_days_before_restart = 5                # TP-27
+volatility_reduce_atr_ratio = 2.0                  # RMP-06 ATR(H1) / 20-day median: risk x 0.5
+volatility_no_trade_atr_ratio = 3.0                # RMP-06 NO TRADE
+
+# -----------------------------------------------------------------------------
+# POSITION SIZING AND COMPOUND CAPITAL ENGINE (TP-24, TP-25, TP-30)
+# -----------------------------------------------------------------------------
+[sizing]
+method = "FIXED_FRACTIONAL_COMPOUNDING"       # TP-30 no fixed lot size
+fixed_lot_allowed = false                    # TP-30
+inputs = ["equity", "stop_distance", "volatility", "margin", "risk_profile", "broker_spec"]
+risk_base = "MIN_OF_BALANCE_AND_EQUITY"      # TP-24
+slippage_buffer_pct_of_risk = 10.0           # TP-24
+lot_rounding = "DOWN"                        # TP-25
+below_min_lot_action = "NO_TRADE"            # TP-25 never round up, never tighten the stop
+max_margin_pct_of_free_margin = 30.0         # TP-23 per order
+max_total_margin_pct_of_equity = 50.0        # TP-23 all open positions
+
+# -----------------------------------------------------------------------------
+# ENTRY MODES (TP-07, TP-15, TP-31)
+# -----------------------------------------------------------------------------
+[entry_modes]
+allowed = ["SINGLE", "MULTIPLE", "CONTROLLED_PYRAMIDING"]   # TP-31
+max_open_positions_hard_ceiling = 3          # TP-15
+multiple_entry_max_fills_per_plan = 3        # TP-31 plan risk <= one trade's risk
+pyramiding_max_adds = 2                      # TP-31
+pyramiding_min_open_profit_r = 1.0           # TP-31 existing position at least +1R
+pyramiding_requires_stop_at_breakeven_or_better = true   # TP-31
+pyramiding_blocked_when_risk_reduced = true  # TP-31 no adds while TP-33/TP-34 controls are active
+adding_to_losing_position_allowed = false    # TP-07
+
+# -----------------------------------------------------------------------------
+# OPERATIONAL RULES (TP-15 .. TP-29), pending CEO approval
 # -----------------------------------------------------------------------------
 [operational]
-max_open_positions = 1                              # TP-15
 trading_day_rollover_timezone = "America/New_York"  # TP-16
 trading_day_rollover_time = "17:00"                 # TP-16
 news_blackout_minutes_before = 30                   # TP-17
 news_blackout_minutes_after = 30                    # TP-17
 news_blackout_min_impact = "HIGH"                   # TP-17
 news_blackout_currencies = ["USD"]                  # TP-17
-consecutive_losses_for_cooldown = 3                 # TP-18
-cooldown_trading_days = 1                           # TP-18
 max_cost_to_risk_ratio = 0.25                       # TP-19 (spread + commission) / planned risk
 max_spread_points = 0                               # TP-19 0 = UNSET -> NO TRADE until calibrated (Phase 2)
 weekend_no_new_entry_minutes_before_close = 120     # TP-20
 weekend_flatten_minutes_before_close = 60           # TP-20
-max_order_send_attempts_per_day = 3                 # TP-21
+max_order_send_attempts_per_intent = 3              # TP-21
 approval_validity_minutes = 15                      # TP-22
 max_price_drift_pct_of_sl_distance = 20.0           # TP-22
-max_margin_pct_of_free_margin = 30.0                # TP-23
-risk_base = "MIN_OF_BALANCE_AND_EQUITY"             # TP-24
-slippage_buffer_pct_of_risk = 10.0                  # TP-24
-lot_rounding = "DOWN"                               # TP-25
-below_min_lot_action = "NO_TRADE"                   # TP-25
 strategy_origin_required = true                     # TP-26
-drawdown_warning_pct = 3.0                          # TP-27
 projected_drawdown_check = true                     # TP-27
-drawdown_breach_action = "HALT_AND_FLATTEN"         # TP-27
-resume_after_halt_requires = "CEO"                  # TP-27
 dedicated_account_required = true                   # TP-28
-elevated_risk_requires_ceo_approval = true          # TP-29 (risk above default, up to hard max)
-elevated_risk_allowed_after_loss = false            # TP-29
+
+# -----------------------------------------------------------------------------
+# RESEARCH AND CONFIGURATION SELECTION (TP-36)
+# -----------------------------------------------------------------------------
+[research]
+select_by_max_profit_only = false
+pre_registration_required = true
+min_monte_carlo_paths = 10000
+out_of_sample_required = true
+walk_forward_required = true
+min_oos_trades = 300
+min_oos_t_stat = 2.0
+max_ruin_probability_for_demo_candidate = 0.10      # P(drawdown limit breached in 6 months)
 
 # -----------------------------------------------------------------------------
 # DATA QUALITY THRESHOLDS (TP-10)
@@ -108,8 +209,10 @@ max_symbol_spec_age_hours = 24
 # -----------------------------------------------------------------------------
 [ai_governance]
 ai_role = "ADVISORY_ONLY"
-max_committee_sessions_per_day = 3
-max_daily_budget_usd = 1.00
-max_monthly_budget_usd = 20.00
-on_budget_exhausted = "NO_TRADE"
+invocation = "EVENT_DRIVEN"                  # AP-13: Python first; AI only on defined events
+response_cache_enabled = true                # AP-13
+max_committee_sessions_per_day = 2
+max_daily_budget_usd = 0.50
+max_monthly_budget_usd = 5.00                # CEO Directive V2.0 §6
+on_budget_exhausted = "NO_TRADE"             # for signals that require an AI review
 on_invalid_output = "NO_TRADE"

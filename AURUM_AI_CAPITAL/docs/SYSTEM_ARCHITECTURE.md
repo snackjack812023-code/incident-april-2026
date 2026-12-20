@@ -3,11 +3,13 @@
 | Field | Value |
 |---|---|
 | Document ID | AURUM-DOC-003 |
-| Version | 1.0.0 |
-| Status | DRAFT — Pending CEO Approval |
+| Version | 2.0.0 |
+| Status | DRAFT — Pending CEO Approval (V2.0) |
+| Supersedes | 1.0.0 (Phase 1, 2026-12-20) |
+| V2.0 changes | Position Sizing and Compound Capital Engine, Multi-Session Trading Engine, Risk Experiment Manager, Research Lab (§4); V2.0 protection stack in the Risk Engine (§7); entry cap by database trigger (§8.2); AI budget $0.50 per day and $5.00 per month (§12.5); event-driven AI invocation with a response cache (§12.7); risk experiment and AI cost panels (§15.3); ADR-015 to ADR-018 |
 | Owner | CTO |
 | Approver | Founder & CEO |
-| Related | [COMPANY_POLICY.md](COMPANY_POLICY.md), [AGENT_ROLES.md](AGENT_ROLES.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [SECURITY_POLICY.md](SECURITY_POLICY.md) |
+| Related | [COMPANY_POLICY.md](COMPANY_POLICY.md), [RISK_MANAGEMENT_POLICY.md](RISK_MANAGEMENT_POLICY.md), [TRADING_STRATEGY.md](TRADING_STRATEGY.md), [FINANCIAL_PLAN.md](FINANCIAL_PLAN.md), [AGENT_ROLES.md](AGENT_ROLES.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [SECURITY_POLICY.md](SECURITY_POLICY.md) |
 | Last updated | 2026-12-20 |
 
 ---
@@ -25,7 +27,7 @@ The CEO approves through a web dashboard.
 | 3 | **Reliability / fail-safe** | Fail closed to NO TRADE; server-side stops; reconciliation with the broker; watchdog |
 | 4 | **Security** | Secrets only in environment variables; AI isolated from secrets and execution; dashboard on localhost |
 | 5 | **Testability** | Pure Risk Engine; broker behind an interface with a fake implementation; Linux CI |
-| 6 | **Cost efficiency** | Event-driven AI runs, budget caps, per-agent model tiers |
+| 6 | **Cost efficiency** | Python for every calculation; AI only on defined events, with a response cache; budget caps ($5.00 per month); per-agent model tiers |
 | 7 | **Simplicity** | Single host, SQLite, server-rendered UI, few dependencies |
 
 ## 2. System Context
@@ -72,12 +74,16 @@ flowchart LR
 | ADR-010 | **Broker is the source of truth** for positions and fills; reconciliation at start-up and every 60 s | Trust the local database | Crash safety; detects unknown or manual positions (TP-28) |
 | ADR-011 | **UTC everywhere**; MT5 server-time basis verified and normalised | Local or broker time | Avoids DST and broker time-zone bugs |
 | ADR-012 | **Write-ahead order intents with idempotency keys**; an unknown send outcome is reconciled, never blindly retried | Retry on error | Duplicate-order prevention |
-| ADR-013 | **Event-driven committee**: agents run only when a candidate signal exists | Continuous AI analysis | Cost (PROJECT_CHARTER §4.4) |
+| ADR-013 | **Event-driven committee**: agents run only when a candidate signal exists that has already passed a deterministic Risk Engine pre-check | Continuous AI analysis | Cost (PROJECT_CHARTER §4.4, AP-13) |
 | ADR-014 | **One-way reporting channels** (LINE push, Google Sheets). No trading commands through LINE or Sheets in the MVP | Chat-based approvals | Smaller attack surface; approvals only in the authenticated dashboard |
+| ADR-015 | **Risk experiments are immutable, CEO-approved database records** (`risk_experiments`). The Risk Engine applies them as stricter-only parameters under code-constant ceilings, and database triggers enforce the caps | Profile switch in `.env`; a dashboard toggle; AI-selected profiles | TP-29, TP-35, AP-14: auditable, time-delayed (72 h), impossible for AI to change |
+| ADR-016 | **Position sizing is a pure function inside `aurum.risk`**: fixed-fractional compounding on min(balance, equity), round down, NO TRADE below the minimum lot, the stop is never tightened to fit | Fixed lots; sizing in strategies or agents | TP-04, TP-25, TP-30, RMP-05; one tested implementation |
+| ADR-017 | **AI invocation only on enumerated events**, with a response cache keyed by agent, prompt version, model and input-packet hash | Timer-driven AI analysis | AP-13; the $5.00 monthly cap |
+| ADR-018 | **Research Lab runs offline** on stored data with fixed seeds and pre-registered protocols; no broker, execution or AI access | Research inside the live process | RMP-20; reproducibility; no path from research code to orders |
 
 ## 4. Module Catalogue
 
-The 18 core modules from the project brief, plus supporting packages:
+The 18 core modules from the project brief, the four V2.0 modules (19–22), and supporting packages:
 
 | # | Core module | Package | Responsibility | First phase |
 |---|---|---|---|---|
@@ -87,18 +93,22 @@ The 18 core modules from the project brief, plus supporting packages:
 | 4 | Economic Calendar | `aurum.calendar` | Event ingestion, impact classification, blackout windows | 2 |
 | 5 | Strategy Engine | `aurum.strategy` | Registry of versioned deterministic strategies; candidate signal generation | 4 |
 | 6 | Investment Committee | `aurum.committee` | Committee protocol, decision records, minutes | 3 |
-| 7 | Risk Management Engine | `aurum.risk` | Deterministic checks, sizing, veto, modification validation, risk state | 4 |
+| 7 | Risk Management Engine | `aurum.risk` | Deterministic checks, veto, modification validation, risk state, V2.0 protection stack (aggregate risk, daily loss limit, consecutive-loss cooldown, dynamic risk reduction, profit lock, volatility filter) | 4 |
 | 8 | Human Approval Gateway | `aurum.approval` | Approval requests, expiry, decisions, re-authentication | 6 |
 | 9 | MT5 Demo Execution | `aurum.execution` | Order intents, state machine, send, verification, reconciliation | 6 |
 | 10 | Backtesting Engine | `aurum.backtest` | Event-driven simulation with broker specs and realistic costs | 5 |
 | 11 | Forward Testing | `aurum.forward_test` | Forward-test runs with pre-registered criteria; comparison with backtest | 9 |
 | 12 | Trading Journal | `aurum.journal` | Per-trade record: thesis, agent views, outcome, R multiple, lessons | 6 |
-| 13 | Financial Management | `aurum.finance` | Ledger, operating costs, reconciliation, performance accounting | 6–7 |
+| 13 | Financial Management | `aurum.finance` | Ledger, operating costs including AI cost per event type, reconciliation, performance accounting (demo and real kept separate) | 6–7 |
 | 14 | CEO Dashboard | `aurum.api` (+ templates, static) | FastAPI backend and responsive UI | 6 (minimal), 7 (full) |
 | 15 | LINE Notification | `aurum.notify.line` | Push alerts and daily summaries in Thai | 6–7 |
 | 16 | System Monitoring | `aurum.monitoring` | Heartbeats, health checks, watchdog, metrics | 2–8 |
 | 17 | Audit Logs | `aurum.audit` | Append-only hash-chained audit trail | 2 |
 | 18 | Backup & Recovery | `aurum.backup` | Scheduled backups, verification, restore | 2, 8 |
+| 19 | Position Sizing & Compound Capital Engine | `aurum.risk.sizing` | Lot size from risk base, profile risk, stop distance, volatility, margin and the broker's contract specification for standard, micro and cent accounts (RMP-05, RMP-06, RMP-15, RMP-16) | 4 |
+| 20 | Multi-Session Trading Engine | `aurum.sessions` | Session windows (Asia, London, New York), the daily entries cap (1–5), entry modes, ordering of competing signals (TRADING_STRATEGY §5) | 4 |
+| 21 | Risk Experiment Manager | `aurum.experiments` | Experiment records, CEO approval, cooling-off, activation, expiry and de-escalation; hands stricter-only parameters to the Risk Engine (RMP-02 to RMP-04) | 4 |
+| 22 | Research Lab | `aurum.research` (prototype: `research/`) | Pre-registered backtests, out-of-sample, walk-forward and Monte Carlo (≥ 10,000 paths); RMP-20 evaluation reports | 5 |
 
 | Supporting package | Responsibility |
 |---|---|
@@ -118,7 +128,10 @@ Automated tests (import-linter contracts, from Phase 3) enforce:
 2. Only `aurum.broker` imports `MetaTrader5`.
 3. Only `aurum.execution` may call broker trading functions (`order_check`, `order_send`).
 4. `aurum.llm` and `aurum.agents` cannot import `aurum.execution`, `aurum.broker` or the policy writer.
-5. `aurum.api` cannot import `aurum.broker` or `aurum.llm`. It writes only to the `commands` and approval tables.
+5. `aurum.api` cannot import `aurum.broker` or `aurum.llm`. It writes only to the `commands` and approval tables,
+   and to `risk_experiments` through the CEO approval flow.
+6. `aurum.llm` and `aurum.agents` cannot import `aurum.experiments` or `aurum.risk.sizing`.
+7. `aurum.research` cannot import `aurum.broker`, `aurum.execution` or `aurum.llm`.
 
 ## 5. Component View
 
@@ -179,9 +192,9 @@ All times are configurable. The defaults below are in UTC with Bangkok time (UTC
 |---|---|---|---|
 | 1. Readiness check | 06:00 (13:00) and on start-up | Health, MT5 connection, DEMO account check, symbol-spec snapshot, clock drift, calendar refresh, policy hash, risk state | No |
 | 2. Strategy scans | At each strategy bar close inside configured session windows | Deterministic scan on a frozen decision snapshot. No candidate → NO TRADE logged | No |
-| 3. Committee session | Only when a candidate exists (max 3 per day) | Agents → Risk Engine → approval → execution | Yes |
+| 3. Committee session | Only when a candidate passed the Risk Engine pre-check (max 2 per day, policy; §12.7) | Agents → Risk Engine → approval → execution | Yes |
 | 4. Position monitoring | Continuous (1 s loop) | Kill switch, SL verification, DD monitoring, weekend-flat, reconciliation every 60 s | No |
-| 5. End of day | Trading-day rollover (17:00 New York) + 15 min | Journal update, ledger, Chief of Staff brief, Auditor daily audit (Batch API), Sheets export, LINE summary | Yes (low cost) |
+| 5. End of day | Trading-day rollover (17:00 New York) + 15 min | Journal update, ledger, deterministic daily report and audit checks (hash chain, reconciliation), Sheets export, LINE summary. AI commentary only if the CEO enables it (`DAILY_REPORT`); weekly AI review at the end of the trading week (`WEEKLY_REVIEW`) | No by default |
 | 6. Backup | After end of day | SQLite online backup, checksum, integrity check | No |
 
 ### 6.2 Trade decision sequence
@@ -233,9 +246,14 @@ with NO TRADE and a reason code (COMPANY_POLICY §6).
   stored inputs must reproduce the stored decision (tested).
 - **Evaluate all checks:** every check runs and every failure is recorded, which makes audits complete.
   The decision is APPROVE only if all checks pass.
-- **Code constants** (`aurum/risk/constants.py`): `HARD_MAX_RISK_PCT = 1.0`, `MAX_TRADES_PER_DAY_CEILING = 1`,
-  `MAX_DRAWDOWN_PCT_CEILING = 5.0`, `MAX_OPEN_POSITIONS_CEILING = 1`, `STOP_LOSS_REQUIRED = True`,
-  `ALLOWED_ACCOUNT_TRADE_MODES = {"DEMO"}`. The policy file can only be stricter.
+- **Code constants** (`aurum/risk/constants.py`): `HARD_MAX_RISK_PCT = 5.0`, `MAX_TRADES_PER_DAY_CEILING = 5`,
+  `MAX_OPEN_POSITIONS_CEILING = 3`, `MAX_AGGREGATE_RISK_PCT = 6.0`, `MAX_DAILY_LOSS_PCT = 10.0`,
+  `MAX_DRAWDOWN_LIMIT_PCT = 30.0`, `DEFAULT_PROFILE = CONSERVATIVE` (0.5% risk, 1 entry per day, 1 open
+  position, 5% drawdown limit), `STOP_LOSS_REQUIRED = True`, `ALLOWED_ACCOUNT_TRADE_MODES = {"DEMO"}`. The policy
+  file and the active risk experiment can only be stricter. Without a valid active experiment, the defaults apply.
+- **Effective risk per order** (RMP-05, RMP-11): `r = min(profile risk, requested risk, ceilings) × risk multiplier
+  × volatility factor`, where the multiplier (1.0, 0.5 or 0.25) and the volatility factor (1.0 or 0.5) are
+  recomputed before every entry and never exceed 1.0.
 - **Decimal arithmetic** with safe-direction rounding (lot size always rounded down).
 
 ### 7.2 Entry checks
@@ -249,21 +267,27 @@ with NO TRADE and a reason code (COMPANY_POLICY §6).
 | RC-05 | Data completeness D1–D9 | TP-10 |
 | RC-06 | Symbol specification valid and acknowledged | TP-11 |
 | RC-07 | Signal comes from an approved strategy version and is not expired | TP-26 |
-| RC-08 | Daily entry slot available | TP-01 |
-| RC-09 | No open position and no pending entry order | TP-15, TP-07 |
+| RC-08 | Daily entry slot available under the active cap (default 1, ceiling 5) | TP-01 |
+| RC-09 | Open positions and pending entries below the active maximum (default 1, ceiling 3); no opposite position (no hedging); no add to a losing position | TP-15, TP-07, TP-31 |
 | RC-10 | Cooldown inactive | TP-18 |
 | RC-11 | Outside news blackout windows | TP-17 |
 | RC-12 | Outside the weekend window | TP-20 |
 | RC-13 | Stop loss present, on the correct side, ≥ stops level + spread | TP-04 |
-| RC-14 | Risk % within default, or a valid elevated approval exists and the last trade was not a loss | TP-02, TP-29, TP-05 |
-| RC-15 | Drawdown state and projected-drawdown headroom | TP-09, TP-27 |
-| RC-16 | Position sizing: round down, ≥ minimum lot, ≤ maximum lot | TP-24, TP-25 |
-| RC-17 | Planned risk ≤ allowed risk and ≤ hard maximum | TP-03 |
+| RC-14 | Risk % = the active profile's risk (default 0.5%) after the risk multiplier and volatility factor; never raised after a loss | TP-02, TP-05, TP-34, TP-35 |
+| RC-15 | Drawdown level and projected-drawdown headroom against the experiment's limit | TP-09, TP-27 |
+| RC-16 | Position sizing: round down, ≥ minimum lot, ≤ maximum lot; the stop is never tightened to fit | TP-04, TP-24, TP-25, TP-30 |
+| RC-17 | Planned risk ≤ allowed risk and ≤ hard maximum (5%) | TP-03 |
 | RC-18 | Spread ≤ `max_spread_points` and cost-to-risk ≤ 0.25 | TP-19 |
 | RC-19 | Required margin ≤ 30% of free margin | TP-23 |
 | RC-20 | Committee complete: all required agent outputs valid, no veto | AP-03, AP-04 |
-| RC-21 | Order-send attempts today < limit (execution re-validation) | TP-21 |
+| RC-21 | Order-send attempts for this intent < 3 (execution re-validation) | TP-21 |
 | RC-22 | Approval valid and price drift within limit (execution re-validation) | TP-22 |
+| RC-23 | Active risk experiment valid for the operating mode, within its dates and approved; otherwise Conservative defaults | TP-29, TP-35, RMP-03 |
+| RC-24 | Aggregate open risk, including in-flight intents and this order, ≤ min(2 × r, 6%) of the risk base | TP-32 |
+| RC-25 | Daily loss limit: realised + floating loss since start-of-day equity, plus this order's risk, ≤ min(2 × r, 10%); otherwise reduce to the headroom or block | TP-33 |
+| RC-26 | Profit-lock floor not breached | TP-34 |
+| RC-27 | Volatility: ATR(H1) ÷ 20-day median < 3 (factor 0.5 from 2) | TP-30, RMP-06 |
+| RC-28 | Entry mode allowed: SINGLE, MULTIPLE (combined risk ≤ one trade) or CONTROLLED_PYRAMIDING (position ≥ +1R, stop at break-even or better, not while reduced or cooling down) | TP-31 |
 
 ### 7.3 Modification checks
 
@@ -276,7 +300,8 @@ with NO TRADE and a reason code (COMPANY_POLICY §6).
 ### 7.4 Output
 
 `RiskDecision { decision: APPROVE | REJECT, reason_codes[], checks[{id, passed, detail}], lot, risk_pct,
-allowed_risk, planned_risk, inputs_sha256, policy_version, policy_sha256, engine_version }`.
+allowed_risk, planned_risk, experiment_id, risk_multiplier, inputs_sha256, policy_version, policy_sha256,
+engine_version }`.
 It is stored immutably in `risk_evaluations` (DATABASE_SCHEMA.md).
 
 ## 8. Execution Service and Order Lifecycle
@@ -311,8 +336,10 @@ stateDiagram-v2
 
 ### 8.2 Duplicate-order prevention
 
-1. **One intent per decision.** `intent_id` (UUID) is created when the Risk Engine approves. A partial unique index
-   allows at most one ENTRY intent per account per trading day (DATABASE_SCHEMA §4.6).
+1. **One intent per decision.** `intent_id` (UUID) is created when the Risk Engine approves. The trigger
+   `trg_order_intents_entry_cap` rejects a new ENTRY intent once the trading day's non-cancelled entries reach the
+   active cap (1 without an experiment, never above 5), and `trg_positions_max_open` caps open positions
+   (DATABASE_SCHEMA §4.6).
 2. **Write-ahead.** The intent moves to `SENDING` and is committed **before** `order_send` is called.
 3. **Tagging.** Each order carries the system magic number (`MT5_MAGIC_NUMBER`) and a short comment derived from the intent
    (`AUR-` + 12 hex characters). Some brokers alter comments, so the magic number plus time window is the primary match.
@@ -461,14 +488,14 @@ INVALID, and the session ends with NO TRADE.
 
 ### 12.5 Budget enforcement
 
-- **Ceilings** in the policy file (`max_daily_budget_usd = 1.00`, `max_monthly_budget_usd = 20.00`). The `.env` budget
-  may be lower but never higher.
+- **Ceilings** in the policy file (`max_daily_budget_usd = 0.50`, `max_monthly_budget_usd = 5.00`, AP-07). The `.env`
+  budget may be lower but never higher.
 - **Before a call:** estimate the cost as input tokens (token counting) plus `max_tokens` at list price, and reserve it.
   If the remaining budget is below the estimate, the call is not made → NO TRADE.
 - **After a call:** record the actual cost from `usage` and release the unused reservation.
 - **Provider backstop:** a workspace spend limit configured in the provider console. The error code
   `enforced_spend_limit_reached` is treated as "budget exhausted".
-- **Session cap:** at most 3 committee sessions per trading day (policy file).
+- **Session cap:** at most 2 committee sessions per trading day (policy file).
 
 ### 12.6 Cost model (estimates for budgeting; verify current list prices before approval)
 
@@ -482,17 +509,40 @@ List prices as cached on 2026-11-03.
 | `claude-sonnet-5-5` | $2 / $10 | ≈ $0.25 | ≈ $5.41 | ≈ $1.98 | ≈ $7.4 |
 | `claude-haiku-5-5` | $0.10 / $0.50 | ≈ $0.012 | ≈ $0.27 | ≈ $0.10 | ≈ $0.37 |
 
-With the default model, the $1.00 daily ceiling covers about one full committee session plus end-of-day reports.
-Compare these figures with the expected gross trading result at $300 (≈ $3.75–$9.38 per month, PROJECT_CHARTER §4.4).
+**V2.0 consequence.** With the default model, the $5.00 monthly cap (AP-07) covers only about ten full committee
+sessions, and the daily cap of $0.50 covers one. Daily AI end-of-day reports are therefore **replaced by
+deterministic reports**. AI commentary runs weekly or on a defined event (§12.7), and committee sessions run only
+for candidate signals that have already passed a Risk Engine pre-check. At $300 of capital, even the capped AI
+cost can exceed the expected trading result (PROJECT_CHARTER §4.4, FINANCIAL_PLAN §5.2).
 **Choosing model tiers per agent is a CEO decision.** The system default stays `claude-opus-5-5` until the CEO decides otherwise.
 
-### 12.7 Cost optimisations (no quality trade-off)
+### 12.7 Event-driven invocation and response cache
 
-- Agents run only when a candidate signal exists (ADR-013).
+**Rule (AP-13):** Python performs every calculation and condition check. The LLM Gateway accepts a call only with
+one of the trigger events below; a timer alone never triggers AI. Every call records `trigger_event` and
+`cache_hit` in `agent_runs` (DATABASE_SCHEMA §4.5), and its cost appears on the Financial Dashboard (FP-09).
+
+| Trigger event | Fired by | Agents | Limit |
+|---|---|---|---|
+| `SIGNAL_REVIEW` | A deterministic strategy signal that passed the Risk Engine pre-check (all checks except the committee) | MVP committee | ≤ 2 sessions per trading day (policy) |
+| `HIGH_IMPACT_NEWS` | A HIGH-impact USD calendar event within the next 60 minutes while a position is open | News Analyst | 1 per event |
+| `DAILY_REPORT` | End of trading day, **only** if the CEO enables AI commentary; otherwise the report is deterministic | Chief of Staff | 1 per day, Batch API |
+| `WEEKLY_REVIEW` | End of the trading week | Chief of Staff, Internal Auditor | 1 per week, Batch API |
+| `INCIDENT_SUMMARY` | A SEV1 or SEV2 incident (PROJECT_CHARTER §7.4) | Internal Auditor | 1 per incident |
+| `CEO_REQUEST` | An explicit request from the dashboard | Requested agent | Counted against the same budget |
+
+**Response cache** (`ai_response_cache`): the key is the SHA-256 of agent ID, prompt version, model and the
+canonical input packet. A hit within `AI_CACHE_TTL_MINUTES` (default 240) returns the stored, already validated
+output without a new call. Entries are never reused across prompt or model versions, and a cache entry can only
+make a decision more conservative, never less (AP-04).
+
+**Further optimisations (no quality trade-off):**
+
 - Prompt caching: keep the stable system prompt first and volatile data last. Current models cache prefixes from
   512 tokens; cache hits are verified through `usage.cache_read_input_tokens`.
-- Message Batches API (about 50% cheaper, asynchronous) for non-urgent end-of-day reports.
+- Message Batches API (about 50% cheaper, asynchronous) for weekly reviews and optional daily commentary.
 - Compact data packets: deterministic features instead of raw bars.
+- Deduplication: one review per signal; repeated signals within the cache window reuse the cached output.
 
 ### 12.8 Orchestrator
 
@@ -509,7 +559,7 @@ rules in AGENT_ROLES §8. AI agents cannot skip, reorder or add steps.
 | Channel | Dashboard (authoritative). LINE sends a notification with a link only; there is no approval by LINE in the MVP (ADR-014) |
 | Authentication | Logged-in session plus re-authentication for the decision (password in Phase 6; TOTP 2FA from Phase 7) and CSRF protection |
 | Expiry | 15 minutes (TP-22); then CANCELLED and logged |
-| Elevated risk (TP-29) | Shown distinctly; requires a typed confirmation |
+| Risk above Conservative (an approved experiment, TP-29, TP-35) | Experiment ID, profile and risk shown distinctly; requires a typed confirmation |
 | Integrity | One decision per request; immutable; audit-logged; execution re-validates with fresh data |
 
 ## 14. Notifications and Reporting
@@ -573,13 +623,16 @@ rules in AGENT_ROLES §8. AI agents cannot skip, reorder or add steps.
 |---|---|
 | Mode banner (always visible) | "DEMO — ไม่ใช่เงินจริง" (not real money), operating mode, kill-switch state |
 | Account overview | Balance, equity, floating P&L, margin level, free margin |
-| Drawdown | Current DD vs 3% warning and 5% limit, HWM, headroom in $ |
+| Drawdown | Current DD vs the active limit (default 5%), level (Normal, Reduced, Warning, Critical), risk multiplier, HWM, headroom in $, profit-lock floor |
+| Risk Experiment | Active experiment and mode, profile and risk %, entries cap, positions cap, drawdown limit, dates, cooling-off countdown; "Conservative defaults" when none is active |
 | AI Agent Status | Per agent: last run, status, latency, today's cost, validity rate |
 | Market Intelligence | Market Analyst and News Analyst summaries, upcoming high-impact events, blackout countdown |
 | Investment Committee | Session timeline, each agent's position, dissent, final outcome and reasons |
 | Risk Approval | Pending approval card with countdown, all RC checks, Approve and Reject buttons |
 | Trading Journal | Trade list and detail: thesis, agent views, R multiple, outcome, lessons |
-| Financial Performance | Equity curve, monthly P&L, win rate, expectancy, AI cost vs trading P&L, operating costs |
+| Financial Performance | Equity curve, monthly P&L, win rate, expectancy, operating costs; demo and real always separate (FP-01) |
+| AI Cost (Financial Dashboard) | Today and month to date against the $0.50 and $5.00 caps, cost per trigger event (`v_ai_cost_by_event`), cache hit rate, AI cost ratio (FP-06, FP-09) |
+| Research Target | Distance to $6,000 with the latest estimated probability of reaching it and of loss, labelled "research target, not a forecast" (FP-07) |
 | System Health | Components, heartbeats, last backup, data freshness, AI budget remaining |
 | Audit Log | Searchable decision trail with hash-chain verification status |
 
@@ -709,6 +762,7 @@ AURUM_AI_CAPITAL/
 │   └── api/                    # FastAPI app, templates/, static/
 ├── apps_script/                # Phase 7: Google Apps Script source
 ├── mql5/                       # Phase 2: calendar exporter (if option A is chosen)
+├── research/                   # V2.0: protocol, feasibility study, offline research scripts, aggregated results
 ├── scripts/                    # verify_phase1.py, operations scripts
 └── tests/                      # unit/, property/, integration/, e2e/, fixtures/
 ```
@@ -717,11 +771,13 @@ AURUM_AI_CAPITAL/
 
 | # | Question | Needed by | Owner |
 |---|---|---|---|
-| Q1 | Broker and account type (contract granularity, see PROJECT_CHARTER §4.2), demo server, account currency | Phase 2 | CEO |
+| Q1 | Broker and account type: standard, micro or cent (contract granularity, see PROJECT_CHARTER §4.2 and RMP-16), demo server, account currency | Phase 2 | CEO |
 | Q2 | Economic calendar source (§11.1) | Phase 2 | CEO with CTO advice |
 | Q3 | Host: existing Windows PC or Windows VPS | Phase 2 | CEO |
-| Q4 | AI model tier per agent and monthly budget (§12.6) | Phase 3 | CEO |
+| Q4 | AI model tier per agent and operating budget under the $5.00 cap; AI daily commentary on or off (§12.6, §12.7) | Phase 3 | CEO |
 | Q5 | Approved news sources | Phase 3 | CEO |
 | Q6 | Remote dashboard access method (zero-trust tunnel or localhost only) | Phase 6 | CEO |
 | Q7 | Test-account policy profile for Phase 6 integration tests (DEVELOPMENT_ROADMAP, Phase 6) | Phase 6 | CEO |
 | Q8 | Off-site backup destination | Phase 8 | CEO |
+| Q9 | Which re-framed goal replaces the 6-month target (FINANCIAL_PLAN §6) | Before Phase 2 | CEO |
+| Q10 | Repository visibility: private repository, or AURUM moved to a new private repository (SECURITY_POLICY §10.4) | Before Phase 2 | CEO |

@@ -3,12 +3,13 @@
 | Field | Value |
 |---|---|
 | Document ID | AURUM-DOC-005 |
-| Version | 1.0.0 |
-| Status | DRAFT — Pending CEO Approval |
+| Version | 2.0.0 |
+| Status | DRAFT — Pending CEO Approval (V2.0) |
 | Owner | CTO |
 | Approver | Founder & CEO |
 | Engine | SQLite ≥ 3.38 (STRICT tables, built-in JSON functions) |
 | Verified | DDL in §4 and §6 compiles and its integrity triggers are exercised by `scripts/verify_phase1.py` |
+| V2.0 changes | Risk experiments (TP-35); entry and position caps read from the active experiment (TP-01, TP-15); 5% risk ceiling (TP-03); no hedging; AI response cache and event types (AP-13) |
 | Last updated | 2026-12-20 |
 
 ---
@@ -75,6 +76,8 @@ erDiagram
     BROKER_ACCOUNTS ||--o{ ORDER_INTENTS : owns
     BROKER_ACCOUNTS ||--|| RISK_STATE : has
     BROKER_ACCOUNTS ||--o{ DEALS : records
+    STRATEGY_REGISTRY ||--o{ RISK_EXPERIMENTS : "tested in"
+    RISK_EXPERIMENTS ||--o{ RISK_EVALUATIONS : governs
 ```
 
 ## 4. Table Definitions
@@ -108,10 +111,12 @@ CREATE TRIGGER trg_policy_versions_no_delete BEFORE DELETE ON policy_versions
 BEGIN SELECT RAISE(ABORT, 'policy_versions cannot be deleted'); END;
 
 -- Singleton row (id = 1). LIVE is deliberately not an allowed operating mode (TP-14).
+-- BACKTEST runs offline in the research lab (backtest_runs) and never sets the runtime mode.
 CREATE TABLE system_state (
     id                     INTEGER PRIMARY KEY CHECK (id = 1),
     operating_mode         TEXT NOT NULL DEFAULT 'DEMO_MANUAL'
                            CHECK (operating_mode IN ('SIMULATION','DEMO_MANUAL','DEMO_AUTO')),
+    active_experiment_id   TEXT REFERENCES risk_experiments(experiment_id),   -- NULL = Conservative defaults (TP-35)
     kill_switch            INTEGER NOT NULL DEFAULT 0 CHECK (kill_switch IN (0,1)),
     halt_scope             TEXT CHECK (halt_scope IN ('HALT','HALT_AND_FLATTEN')),
     halt_reason            TEXT,
@@ -463,6 +468,10 @@ CREATE TABLE agent_runs (
     cache_read_tokens       INTEGER NOT NULL DEFAULT 0 CHECK (cache_read_tokens >= 0),
     cost_micros             INTEGER NOT NULL DEFAULT 0 CHECK (cost_micros >= 0),
     latency_ms              INTEGER,
+    trigger_event           TEXT NOT NULL DEFAULT 'SIGNAL_REVIEW' CHECK (trigger_event IN
+                            ('SIGNAL_REVIEW','HIGH_IMPACT_NEWS','DAILY_REPORT','WEEKLY_REVIEW',
+                             'INCIDENT_SUMMARY','CEO_REQUEST')),       -- AP-13: AI runs only on events
+    cache_hit               INTEGER NOT NULL DEFAULT 0 CHECK (cache_hit IN (0,1)),
     started_at_utc          TEXT NOT NULL,
     finished_at_utc         TEXT NOT NULL,
     FOREIGN KEY (agent_id, agent_version) REFERENCES agent_registry(agent_id, agent_version)
@@ -488,12 +497,25 @@ CREATE TABLE ai_budget_ledger (
 
 CREATE INDEX ix_ai_budget_ledger_period ON ai_budget_ledger (trading_day, month);
 
+-- AP-13: identical agent inputs inside the time-to-live reuse an earlier validated output (no new API cost).
+CREATE TABLE ai_response_cache (
+    cache_key        TEXT PRIMARY KEY CHECK (length(cache_key) = 64),  -- SHA-256 of agent, version, prompt and input
+    agent_id         TEXT NOT NULL,
+    agent_version    TEXT NOT NULL,
+    output_json      TEXT NOT NULL CHECK (json_valid(output_json)),
+    source_run_id    TEXT NOT NULL REFERENCES agent_runs(run_id),
+    created_at_utc   TEXT NOT NULL,
+    expires_at_utc   TEXT NOT NULL,
+    hits             INTEGER NOT NULL DEFAULT 0 CHECK (hits >= 0),
+    CHECK (created_at_utc < expires_at_utc)
+) STRICT;
+
 CREATE TABLE trade_proposals (
     proposal_id         TEXT PRIMARY KEY,
     session_id          TEXT NOT NULL UNIQUE REFERENCES committee_sessions(session_id),
     signal_id           TEXT NOT NULL REFERENCES strategy_signals(signal_id),
     direction           TEXT NOT NULL CHECK (direction IN ('BUY','SELL')),
-    requested_risk_pct  REAL NOT NULL CHECK (requested_risk_pct > 0 AND requested_risk_pct <= 1.0),
+    requested_risk_pct  REAL NOT NULL CHECK (requested_risk_pct > 0 AND requested_risk_pct <= 5.0),
     entry_ref_price     REAL NOT NULL,
     sl_price            REAL NOT NULL,
     tp_price            REAL,
@@ -504,6 +526,52 @@ CREATE TABLE trade_proposals (
 ### 4.6 Risk, approval and execution
 
 ```sql
+-- TP-35 / RMP-02: an experiment activates one risk profile with one entries cap, one drawdown limit and one
+-- strategy version. Without an ACTIVE experiment the Conservative defaults apply (0.5%, 1 entry, 1 position, 5%).
+CREATE TABLE risk_experiments (
+    experiment_id        TEXT PRIMARY KEY,
+    profile              TEXT NOT NULL CHECK (profile IN ('CONSERVATIVE','BALANCED','AGGRESSIVE','EXTREME_RESEARCH')),
+    risk_pct             REAL NOT NULL CHECK (risk_pct > 0 AND risk_pct <= 5.0),            -- TP-03
+    max_entries_per_day  INTEGER NOT NULL CHECK (max_entries_per_day BETWEEN 1 AND 5),      -- TP-01
+    max_open_positions   INTEGER NOT NULL CHECK (max_open_positions BETWEEN 1 AND 3),       -- TP-15
+    dd_limit_pct         REAL NOT NULL CHECK (dd_limit_pct IN (5.0, 10.0, 15.0, 20.0, 30.0)),  -- TP-09
+    entry_mode           TEXT NOT NULL CHECK (entry_mode IN ('SINGLE','MULTIPLE','CONTROLLED_PYRAMIDING')),
+    strategy_id          TEXT NOT NULL,
+    strategy_version     TEXT NOT NULL,
+    operating_mode       TEXT NOT NULL CHECK (operating_mode IN ('SIMULATION','DEMO_MANUAL','DEMO_AUTO')),
+    account_type         TEXT NOT NULL CHECK (account_type IN ('STANDARD','CENT','MICRO')),
+    starts_on            TEXT NOT NULL,
+    ends_on              TEXT NOT NULL,
+    preregistration_ref  TEXT NOT NULL,
+    evaluation_ref       TEXT,                    -- Phase 5 evaluation report (RMP-03, RMP-20)
+    status               TEXT NOT NULL CHECK (status IN ('DRAFT','APPROVED','ACTIVE','HALTED','COMPLETED','REVOKED')),
+    approved_by          TEXT,
+    approved_at_utc      TEXT,
+    effective_at_utc     TEXT,
+    created_at_utc       TEXT NOT NULL,
+    FOREIGN KEY (strategy_id, strategy_version) REFERENCES strategy_registry(strategy_id, version),
+    CHECK ((profile = 'CONSERVATIVE'     AND risk_pct = 0.5 AND max_open_positions = 1) OR
+           (profile = 'BALANCED'         AND risk_pct = 1.0 AND max_open_positions <= 2) OR
+           (profile = 'AGGRESSIVE'       AND risk_pct = 2.0 AND max_open_positions <= 3) OR
+           (profile = 'EXTREME_RESEARCH' AND risk_pct >= 3.0 AND risk_pct <= 5.0)),       -- TP-35
+    CHECK (dd_limit_pct >= 3 * risk_pct),                                                  -- coherence (TP-09)
+    CHECK (starts_on <= ends_on),
+    CHECK (status IN ('DRAFT','REVOKED') OR (approved_by IS NOT NULL AND approved_at_utc IS NOT NULL)),
+    CHECK (operating_mode = 'SIMULATION' OR profile = 'CONSERVATIVE' OR evaluation_ref IS NOT NULL),  -- RMP-03
+    CHECK (profile = 'CONSERVATIVE' OR effective_at_utc IS NULL OR
+           julianday(effective_at_utc) - julianday(approved_at_utc) >= 3.0)                -- 72 h (RMP-04)
+) STRICT;
+
+-- Approved parameters are immutable (RMP-02); only the lifecycle status and effective time may change.
+CREATE TRIGGER trg_risk_experiments_terms_immutable BEFORE UPDATE OF
+    profile, risk_pct, max_entries_per_day, max_open_positions, dd_limit_pct, entry_mode, strategy_id,
+    strategy_version, operating_mode, account_type, starts_on, ends_on, preregistration_ref
+    ON risk_experiments
+WHEN OLD.status <> 'DRAFT'
+BEGIN SELECT RAISE(ABORT, 'risk_experiments: approved parameters are immutable; create a new experiment'); END;
+CREATE TRIGGER trg_risk_experiments_no_delete BEFORE DELETE ON risk_experiments
+BEGIN SELECT RAISE(ABORT, 'risk_experiments cannot be deleted'); END;
+
 CREATE TABLE risk_state (
     account_login               INTEGER PRIMARY KEY REFERENCES broker_accounts(account_login),
     equity_hwm_micros           INTEGER NOT NULL CHECK (equity_hwm_micros > 0),
@@ -512,6 +580,10 @@ CREATE TABLE risk_state (
     loss_streak                 INTEGER NOT NULL DEFAULT 0 CHECK (loss_streak >= 0),
     last_trade_result           TEXT NOT NULL DEFAULT 'NONE' CHECK (last_trade_result IN ('WIN','LOSS','NONE')),
     cooldown_until_trading_day  TEXT,
+    start_of_day_equity_micros  INTEGER CHECK (start_of_day_equity_micros IS NULL OR start_of_day_equity_micros > 0),
+    daily_block_trading_day     TEXT,                                            -- TP-33 daily-loss block
+    profit_lock_floor_micros    INTEGER CHECK (profit_lock_floor_micros IS NULL OR profit_lock_floor_micros > 0),
+    risk_multiplier             REAL NOT NULL DEFAULT 1.0 CHECK (risk_multiplier > 0 AND risk_multiplier <= 1.0),
     updated_at_utc              TEXT NOT NULL
 ) STRICT;
 
@@ -543,7 +615,9 @@ CREATE TABLE risk_evaluations (
     reason_codes_json    TEXT NOT NULL CHECK (json_valid(reason_codes_json)),
     checks_json          TEXT NOT NULL CHECK (json_valid(checks_json)),
     lot                  REAL,
-    risk_pct             REAL CHECK (risk_pct IS NULL OR (risk_pct > 0 AND risk_pct <= 1.0)),
+    risk_pct             REAL CHECK (risk_pct IS NULL OR (risk_pct > 0 AND risk_pct <= 5.0)),   -- TP-03
+    experiment_id        TEXT REFERENCES risk_experiments(experiment_id),
+    risk_multiplier      REAL CHECK (risk_multiplier IS NULL OR (risk_multiplier > 0 AND risk_multiplier <= 1.0)),
     allowed_risk_micros  INTEGER,
     planned_risk_micros  INTEGER,
     inputs_sha256        TEXT NOT NULL CHECK (length(inputs_sha256) = 64),
@@ -558,6 +632,12 @@ CREATE TABLE risk_evaluations (
             AND planned_risk_micros <= allowed_risk_micros))
 ) STRICT;
 
+-- TP-02 / TP-35: an approved entry never risks more than the active experiment allows (0.5% without one).
+CREATE TRIGGER trg_risk_evaluations_within_experiment BEFORE INSERT ON risk_evaluations
+WHEN NEW.evaluation_type = 'ENTRY' AND NEW.decision = 'APPROVE' AND NEW.risk_pct > COALESCE(
+    (SELECT risk_pct FROM risk_experiments WHERE experiment_id = NEW.experiment_id AND status = 'ACTIVE'), 0.5)
+BEGIN SELECT RAISE(ABORT, 'TP-02/TP-35: risk above the active experiment'); END;
+
 CREATE TRIGGER trg_risk_evaluations_no_update BEFORE UPDATE ON risk_evaluations
 BEGIN SELECT RAISE(ABORT, 'risk_evaluations are immutable'); END;
 CREATE TRIGGER trg_risk_evaluations_no_delete BEFORE DELETE ON risk_evaluations
@@ -569,7 +649,6 @@ CREATE TABLE approvals (
     requested_at_utc  TEXT NOT NULL,
     expires_at_utc    TEXT NOT NULL,
     channel           TEXT NOT NULL CHECK (channel IN ('DASHBOARD','AUTO_DEMO')),
-    elevated_risk     INTEGER NOT NULL DEFAULT 0 CHECK (elevated_risk IN (0,1)),
     decision          TEXT CHECK (decision IN ('APPROVED','REJECTED','EXPIRED')),
     decided_by        TEXT,
     decided_at_utc    TEXT,
@@ -605,10 +684,18 @@ CREATE TABLE order_intents (
     CHECK (intent_type <> 'ENTRY' OR (sl_price IS NOT NULL AND sl_price > 0))
 ) STRICT;
 
--- TP-01: at most one live ENTRY intent per account per trading day.
-CREATE UNIQUE INDEX ux_order_intents_one_entry_per_day
-    ON order_intents (account_login, trading_day)
-    WHERE intent_type = 'ENTRY' AND state <> 'CANCELLED';
+-- TP-01: at most N live ENTRY intents per account per trading day. N comes from the ACTIVE experiment
+-- (1 without one) and never exceeds the code ceiling of 5. A cancelled, never-sent intent frees its slot.
+CREATE TRIGGER trg_order_intents_entry_cap BEFORE INSERT ON order_intents
+WHEN NEW.intent_type = 'ENTRY' AND (
+    SELECT COUNT(*) FROM order_intents
+    WHERE account_login = NEW.account_login AND trading_day = NEW.trading_day
+      AND intent_type = 'ENTRY' AND state <> 'CANCELLED'
+) >= MIN(5, COALESCE((
+    SELECT e.max_entries_per_day FROM system_state s
+    JOIN risk_experiments e ON e.experiment_id = s.active_experiment_id
+    WHERE s.id = 1 AND e.status = 'ACTIVE'), 1))
+BEGIN SELECT RAISE(ABORT, 'TP-01: daily entry cap reached'); END;
 
 CREATE TRIGGER trg_order_intents_no_cancel_after_send BEFORE UPDATE OF state ON order_intents
 WHEN NEW.state = 'CANCELLED' AND OLD.state NOT IN ('CREATED','AWAITING_APPROVAL','READY')
@@ -673,8 +760,27 @@ CREATE TABLE positions (
     CHECK (status <> 'CLOSED' OR (closed_at_utc IS NOT NULL AND close_reason IS NOT NULL))
 ) STRICT;
 
--- TP-15 / TP-07: at most one open position per account.
-CREATE UNIQUE INDEX ux_positions_one_open ON positions (account_login) WHERE status = 'OPEN';
+-- TP-15 / TP-07: open positions per account <= the ACTIVE experiment's maximum (1 without one), never above 3.
+CREATE TRIGGER trg_positions_max_open BEFORE INSERT ON positions
+WHEN NEW.status = 'OPEN' AND (
+    SELECT COUNT(*) FROM positions WHERE account_login = NEW.account_login AND status = 'OPEN'
+) >= MIN(3, COALESCE((
+    SELECT e.max_open_positions FROM system_state s
+    JOIN risk_experiments e ON e.experiment_id = s.active_experiment_id
+    WHERE s.id = 1 AND e.status = 'ACTIVE'), 1))
+BEGIN SELECT RAISE(ABORT, 'TP-15: maximum open positions reached'); END;
+
+-- RMP-08: no hedging. A position opposite to an open position in the same symbol is rejected.
+CREATE TRIGGER trg_positions_no_hedge BEFORE INSERT ON positions
+WHEN NEW.status = 'OPEN' AND EXISTS (
+    SELECT 1 FROM positions WHERE account_login = NEW.account_login AND symbol = NEW.symbol
+      AND status = 'OPEN' AND direction <> NEW.direction)
+BEGIN SELECT RAISE(ABORT, 'RMP-08: opposite position in the same symbol (hedging) is prohibited'); END;
+
+-- A closed position never reopens (the broker never reopens one).
+CREATE TRIGGER trg_positions_no_reopen BEFORE UPDATE OF status ON positions
+WHEN OLD.status = 'CLOSED' AND NEW.status <> 'CLOSED'
+BEGIN SELECT RAISE(ABORT, 'positions: a closed position cannot be reopened'); END;
 
 -- TP-08: stop loss may only move in the risk-reducing direction and may never be removed.
 CREATE TRIGGER trg_positions_no_sl_widening BEFORE UPDATE OF sl_price ON positions
@@ -786,7 +892,8 @@ CREATE TABLE daily_performance (
     start_equity_micros    INTEGER NOT NULL,
     end_equity_micros      INTEGER NOT NULL,
     realized_pnl_micros    INTEGER NOT NULL,
-    trades_opened          INTEGER NOT NULL CHECK (trades_opened BETWEEN 0 AND 1),
+    trades_opened          INTEGER NOT NULL CHECK (trades_opened BETWEEN 0 AND 5),
+    experiment_id          TEXT REFERENCES risk_experiments(experiment_id),
     max_drawdown_pct       REAL NOT NULL,
     ai_cost_micros         INTEGER NOT NULL DEFAULT 0,
     no_trade_reasons_json  TEXT CHECK (no_trade_reasons_json IS NULL OR json_valid(no_trade_reasons_json)),
@@ -904,20 +1011,25 @@ abort means an upstream defect and is raised as a SEV1 incident.
 
 | Rule | Mechanism | Policy |
 |---|---|---|
-| At most one live ENTRY intent per trading day | Partial unique index `ux_order_intents_one_entry_per_day` | TP-01 |
+| Live ENTRY intents per trading day ≤ the active experiment's cap (1 without one, never above 5) | Trigger `trg_order_intents_entry_cap` | TP-01 |
 | An intent that reached SENDING keeps the day's slot | Trigger `trg_order_intents_no_cancel_after_send` | COMPANY_POLICY §4.1 |
 | Terminal intent states are final | Trigger `trg_order_intents_terminal_final` | ADR-012 |
 | ENTRY intents carry a stop loss | `CHECK` on `order_intents` | TP-04 |
 | No ENTRY intent without a Risk Engine APPROVE decision | Trigger `trg_order_intents_entry_requires_approve` | TP-12, TP-13 |
 | Approved order terms cannot change after creation | Trigger `trg_order_intents_terms_immutable` | TP-12, TP-13 |
-| At most one open position | Partial unique index `ux_positions_one_open` | TP-15, TP-07 |
+| Open positions ≤ the active experiment's maximum (1 without one, never above 3) | Trigger `trg_positions_max_open` | TP-15, TP-07 |
+| No opposite positions in the same symbol (no hedging) | Trigger `trg_positions_no_hedge` | RMP-08 |
+| A closed position never reopens | Trigger `trg_positions_no_reopen` | DP-02 |
 | Stop loss never widened or removed | Triggers on `positions` and `position_modifications` | TP-08 |
 | Signal stop on the correct side of entry | `CHECK` on `strategy_signals` | TP-04 |
-| Risk per trade ≤ 1% | `CHECK` on `risk_evaluations` and `trade_proposals` | TP-03 |
+| Risk per trade ≤ 5% (code ceiling) | `CHECK` on `risk_evaluations`, `trade_proposals` and `risk_experiments` | TP-03 |
+| Approved entry risk ≤ the active experiment's risk (0.5% without one) | Trigger `trg_risk_evaluations_within_experiment` | TP-02, TP-35 |
+| Experiments: profile ranges, entries cap 1–5, positions 1–3, drawdown level, limit ≥ 3 × risk, evaluation report for DEMO above Conservative, 72-hour escalation delay | `CHECK`s on `risk_experiments` | TP-09, TP-29, TP-35 |
+| Approved experiment parameters immutable; experiments never deleted | Triggers on `risk_experiments` | RMP-02 |
 | Approved entry: planned risk ≤ allowed risk | `CHECK` on `risk_evaluations` | TP-03 |
 | At most 3 send attempts per intent | `CHECK` on `order_attempts.attempt_no` | TP-21 |
 | LIVE mode impossible | `CHECK` on `system_state.operating_mode` | TP-14 |
-| At most one trade opened per day (reporting) | `CHECK` on `daily_performance.trades_opened` | TP-01 |
+| At most five trades opened per day (reporting) | `CHECK` on `daily_performance.trades_opened` | TP-01 |
 | Audit log append-only and chained | Triggers on `audit_log` | DP-03 |
 | Decisions and facts immutable | Triggers on `risk_evaluations`, `approvals`, `agent_runs`, `deals`, `ledger_entries`, `kill_switch_events`, `equity_hwm_events` | DP-02 |
 | Capital flows and HWM re-baselines need an approver | `CHECK` on `equity_hwm_events` | TP-27, FP-03 |
@@ -945,6 +1057,19 @@ CREATE VIEW v_ai_cost_by_month AS
 SELECT substr(started_at_utc, 1, 7) AS month, SUM(cost_micros) AS cost_micros, COUNT(*) AS runs
 FROM agent_runs
 GROUP BY substr(started_at_utc, 1, 7);
+
+-- Financial Dashboard (FP-09): AI cost per triggering event and cache effectiveness.
+CREATE VIEW v_ai_cost_by_event AS
+SELECT substr(started_at_utc, 1, 7) AS month, trigger_event, COUNT(*) AS runs, SUM(cache_hit) AS cache_hits,
+       SUM(cost_micros) AS cost_micros
+FROM agent_runs
+GROUP BY substr(started_at_utc, 1, 7), trigger_event;
+
+CREATE VIEW v_active_experiment AS
+SELECT e.*
+FROM system_state s
+JOIN risk_experiments e ON e.experiment_id = s.active_experiment_id
+WHERE s.id = 1 AND e.status = 'ACTIVE';
 ```
 
 ## 7. Data Retention
@@ -969,8 +1094,8 @@ SHA-256 is recorded and `PRAGMA integrity_check` returns `ok`. Restore steps are
 | Phase | Tables |
 |---|---|
 | 2 | `schema_migrations`, `policy_versions`, `system_state`, `kill_switch_events`, `component_heartbeats`, `system_events`, `audit_log`, `broker_accounts`, `account_snapshots`, `symbol_specs`, `market_bars`, `tick_samples`, `data_quality_checks`, `market_snapshots`, `economic_events`, `backup_runs` |
-| 3 | `news_items`, `agent_registry`, `committee_sessions`, `agent_runs`, `ai_budget_ledger`, `ceo_directives` |
-| 4 | `strategy_registry`, `strategy_signals`, `trade_proposals`, `risk_state`, `equity_hwm_events`, `risk_evaluations` |
+| 3 | `news_items`, `agent_registry`, `committee_sessions`, `agent_runs`, `ai_budget_ledger`, `ai_response_cache`, `ceo_directives` |
+| 4 | `strategy_registry`, `strategy_signals`, `trade_proposals`, `risk_experiments`, `risk_state`, `equity_hwm_events`, `risk_evaluations` |
 | 5 | `backtest_runs`, `backtest_trades` |
 | 6 | `commands`, `users`, `approvals`, `order_intents`, `order_attempts`, `positions`, `position_modifications`, `deals`, `journal_entries`, `ledger_entries`, `notifications` |
 | 7 | `daily_performance`, `report_exports` (and TOTP columns in use) |
@@ -980,6 +1105,7 @@ SHA-256 is recorded and `PRAGMA integrity_check` returns `ok`. Restore steps are
 
 `scripts/verify_phase1.py` extracts every `sql` block in this document, executes them in order on an in-memory SQLite
 database with the §2.2 settings, and runs behavioural tests: chain enforcement and immutability of `audit_log`, the
-one-entry-per-day index, the cancellation rule, the Risk Engine approval requirement for ENTRY intents, immutable
-order terms, the one-open-position index, both SL-widening guards, the 1% risk ceiling, the LIVE-mode block, and the
-finality of approvals and ledger entries.
+daily entry cap with and without an active experiment, the cancellation rule, the Risk Engine approval requirement
+for ENTRY intents, immutable order terms, the open-position cap and the no-hedging rule, both SL-widening guards, the
+5% risk ceiling and the experiment risk limit, the experiment validation rules, the LIVE-mode block, and the finality
+of approvals and ledger entries (TEST_PLAN §9.1, TC-DB-001 to TC-DB-019).
