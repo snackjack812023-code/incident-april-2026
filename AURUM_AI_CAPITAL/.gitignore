@@ -1,0 +1,61 @@
+# =============================================================================
+# AURUM AI CAPITAL — .gitignore
+# Security-critical: secrets, databases, logs and backups must never be committed.
+# See docs/SECURITY_POLICY.md §5 (Secrets Management).
+# =============================================================================
+
+# --- Secrets & credentials ---------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+service-account*.json
+token*.json
+
+# --- Runtime data (confidential financial records) -----------------------------
+data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+backups/
+logs/
+runtime/
+exports/
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- MetaTrader 5 build artifacts ----------------------------------------------
+*.ex5
+*.ex4
+
+# --- Editors / OS ------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
