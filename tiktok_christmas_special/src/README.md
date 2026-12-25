@@ -14,6 +14,7 @@
 | `audio/synth.py`, `audio/loud.py` | เครื่องดนตรีสังเคราะห์ / วัดความดังตาม BS.1770 |
 | `export_cues.js` | ดึงซับจากหน้าเว็บ → `out/cues.json` (ใช้ทำไฟล์ `.srt`) |
 | `qc_measure.py` | ตรวจภาพกระโดดเทียบจุดตัดช็อต + แผ่นตรวจ safe zone ทุก 0.5 วินาที (อ่าน `out/final.mp4`) |
+| `web/cover.html`, `web/cover.js` | ภาพหน้าปก TikTok (ใช้ตัวละครและฉากชุดเดียวกับคลิป) — เวลา `10` = มีป้าย "แจกฟรี!", `0` = ไม่มีป้าย |
 
 ## สร้างใหม่
 
@@ -32,3 +33,9 @@ ffmpeg -i out/video.mp4 -i audio/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b
 ```
 
 ถ้าแก้แค่ภาพ ไม่ต้องรัน `vo_edit.py` ใหม่ (`web/vo_data.js` ในโฟลเดอร์นี้สร้างไว้แล้ว) แต่ `audio/mix.py` ยังต้องใช้ `vo/vo48.npy` และ `vo/parts.json` จาก `vo_edit.py`
+
+ภาพหน้าปก:
+
+```bash
+node render.js web/cover.html 30 --stills out/cover 10,0   # → out/cover/f_010.00.png (มีป้าย), f_000.00.png (ไม่มีป้าย)
+```
