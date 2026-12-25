@@ -1,0 +1,30 @@
+# Measurements on the final file: Office_Chaos_EP4_Meeting_For_What_1080x1920.mp4
+## ffprobe
+stream|index=0|codec_name=h264|profile=High|width=1080|height=1920|pix_fmt=yuv420p|level=41|r_frame_rate=30/1|duration=35.000000|bit_rate=10825317|nb_frames=1050
+stream|index=1|codec_name=aac|profile=LC|sample_rate=48000|channels=2|r_frame_rate=0/0|duration=35.000000|bit_rate=257186|nb_frames=1642
+format|duration=35.000000|size=48526479|bit_rate=11091766
+
+## blackdetect (d=0.03, pix_th=0.10)
+no black segments
+
+## freezedetect (n=0.0015, d=0.6)
+no frozen segments
+
+## silencedetect (-50 dB, >= 0.3 s)
+no silent segments
+## the music stop before "รอพี่ต้นครับ" (RMS per 50 ms, dBFS): E3 ends 7.41, music stops 7.51, E4 starts 7.86
+7.31:-24 7.36:-29 7.41:-22 7.46:-24 7.51:-27 7.56:-27 7.61:-42 7.66:-31 7.71:-33 7.76:-39 7.81:-41 7.86:-12 7.91:-9 7.96:-8 8.01:-9
+
+## the pause after "แล้วพี่ต้นอยู่ไหน?" (RMS per 50 ms, dBFS): B3 ends 10.44, cut to the noodle shop 10.94 (pause 0.50 s)
+10.34:-16 10.39:-23 10.44:-39 10.49:-37 10.54:-38 10.59:-42 10.64:-44 10.69:-39 10.74:-44 10.79:-45 10.84:-44 10.89:-48 10.94:-14 10.99:-15 11.04:-14 11.09:-12
+
+## ending hold: end card in at 33.40 (fully in 33.70), last voice (laugh) ends 34.00, video ends 35.00 -> card on screen 1.60 s, after the last voice 1.00 s
+
+## EBU R128 (integrated loudness, loudness range, true peak)
+    I:         -14.0 LUFS
+    LRA:         2.8 LU
+    Peak:       -2.0 dBFS
+
+## speech-to-bed per VO line (dB; VO level minus music+SFX+room tone under it, as mixed)
+B1:16.6 B2:17.5 E1:18.1 E2:16.2 E3:16.8 E4:38.0 B3:19.7 T1:14.2 N1:47.8 N2:17.8 N3:17.1 N4:16.9 N5:15.2 N6:15.2 N7:13.4 N8:12.8 N9:16.2 N10:14.6 N11:13.4 N12:13.4 N13:15.2 N14:13.1 N15:13.0 N16:13.7 N17:14.6 N18:13.5 N19:13.9 N20:12.2 N21:18.1 L1:14.0
+min speech-to-bed 12.2 dB at N20

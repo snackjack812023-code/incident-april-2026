@@ -1,0 +1,27 @@
+# Measurements on the final file: Office_Chaos_EP5_Company_Grows_System_Still_Kid_1080x1920.mp4
+## ffprobe
+stream|index=0|codec_name=h264|profile=High|width=1080|height=1920|pix_fmt=yuv420p|level=41|r_frame_rate=30/1|duration=40.000000|bit_rate=12399561|nb_frames=1200
+stream|index=1|codec_name=aac|profile=LC|sample_rate=48000|channels=2|r_frame_rate=0/0|duration=40.000000|bit_rate=255625|nb_frames=1876
+format|duration=40.000000|size=63321895|bit_rate=12664379
+
+## blackdetect (d=0.03, pix_th=0.10)
+no black segments
+
+## freezedetect (n=0.0015, d=0.6)
+no frozen segments
+
+## silencedetect (-50 dB, >= 0.3 s)
+no silent segments
+## chaos peak -> freeze -> near-silence (RMS per 50 ms, dBFS): peak 18.59, freeze 19.05, "เดี๋ยวก่อนครับ..." starts 19.17
+18.49:-41 18.54:-38 18.59:-23 18.64:-22 18.69:-21 18.74:-21 18.79:-18 18.84:-18 18.89:-17 18.94:-17 18.99:-18 19.04:-38 19.09:-46 19.14:-23 19.19:-9 19.24:-12 19.29:-19 19.34:-9 19.39:-13
+
+## ending hold: end card in at 38.35 (fully in 38.65), last voice ends 38.80, video ends 40.00 -> card on screen 1.65 s, after the last voice 1.20 s
+
+## EBU R128 (integrated loudness, loudness range, true peak)
+    I:         -14.0 LUFS
+    LRA:         1.7 LU
+    Peak:       -2.1 dBFS
+
+## speech-to-bed per VO line (dB; VO level minus music+SFX+room tone under it, as mixed)
+N1:22.9 N2:21.6 B1:23.4 E0:24.3 N3:18.1 N4:26.5 N5:21.4 N6:18.9 N7:20.2 N8:16.3 N9:17.4 N10:14.7 N11:14.4 N12:15.2 N13:15.3 N14:16.2 N15:13.6 B2:21.5 B3:15.8 E1:20.8 E2:21.7 E3:22.1 N16:41.5 N17:20.3 N18:35.5 N19:16.3 N20:20.2 N21:18.8 N22:17.3 N23:14.8 N24:17.9 N25:18.8 N26:17.1 N27:16.1 N28:15.3 N29:16.4 N30:16.3 N31:19.7 N32:20.9 N33:16.4 N34:15.8
+min speech-to-bed 13.6 dB at N15
