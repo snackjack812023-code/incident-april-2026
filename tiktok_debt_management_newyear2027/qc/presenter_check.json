@@ -1,0 +1,98 @@
+[
+ {
+  "scene": "s1",
+  "frames": 152,
+  "lip_voice_corr": 0.47,
+  "lips_ahead_ms": 80,
+  "lip_range": [
+   0.0,
+   0.41
+  ],
+  "head_travel_px": [
+   66.3,
+   34.8
+  ],
+  "blinks": 3,
+  "max_jump": 4.32,
+  "median_change": 1.42,
+  "still_frames": 0
+ },
+ {
+  "scene": "s2",
+  "frames": 130,
+  "lip_voice_corr": 0.5,
+  "lips_ahead_ms": 70,
+  "lip_range": [
+   0.0,
+   0.47
+  ],
+  "head_travel_px": [
+   59.6,
+   35.6
+  ],
+  "blinks": 3,
+  "max_jump": 23.45,
+  "median_change": 1.32,
+  "still_frames": 0
+ },
+ {
+  "scene": "s3",
+  "frames": 141,
+  "lip_voice_corr": 0.37,
+  "lips_ahead_ms": 70,
+  "lip_range": [
+   0.0,
+   0.43
+  ],
+  "head_travel_px": [
+   41.9,
+   25.5
+  ],
+  "blinks": 3,
+  "max_jump": 11.42,
+  "median_change": 0.71,
+  "still_frames": 0
+ },
+ {
+  "scene": "s4",
+  "frames": 121,
+  "lip_voice_corr": 0.38,
+  "lips_ahead_ms": 70,
+  "lip_range": [
+   0.0,
+   0.37
+  ],
+  "head_travel_px": [
+   33.3,
+   30.9
+  ],
+  "blinks": 3,
+  "max_jump": 41.53,
+  "median_change": 0.97,
+  "still_frames": 0
+ },
+ {
+  "scene": "s5",
+  "frames": 145,
+  "lip_voice_corr": 0.41,
+  "lips_ahead_ms": 40,
+  "lip_range": [
+   0.0,
+   0.31
+  ],
+  "head_travel_px": [
+   24.7,
+   23.0
+  ],
+  "blinks": 3,
+  "max_jump": 64.52,
+  "median_change": 0.52,
+  "still_frames": 0
+ },
+ {
+  "scene": "all",
+  "frames": 689,
+  "lip_voice_corr": 0.41,
+  "lips_ahead_ms": 70
+ }
+]

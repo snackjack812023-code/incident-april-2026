@@ -1,60 +1,13 @@
-// ---------- presenter performance + shots ----------
-// gesture library (right arm; the left arm mirrors x and hrot). l1/l2 shorten the arm to fake foreshortening.
-const GEST = {
-  rest:    { t: [215, -30], pose: 'relax', hrot: 0 },
-  wave:    { t: [310, -440], pose: 'open', hrot: -0.15, l1: 220, l2: 200, wave: 0.2 },
-  chest:   { t: [175, -395], pose: 'open', hrot: 0.45, l1: 205, l2: 158 },
-  chest2:  { t: [200, -365], pose: 'open', hrot: 0.3, l1: 205, l2: 158 },
-  shrug:   { t: [330, -200], pose: 'open', hrot: 1.0 },
-  offer:   { t: [330, -385], pose: 'open', hrot: 0.25, l1: 225, l2: 200 },
-  pointPh: { t: [290, -640], pose: 'point', hrot: 0.5, l1: 165, l2: 215 },
-  pointUp: { t: [320, -650], pose: 'point', hrot: 0, l1: 160, l2: 222 },
-  thumbHi: { t: [300, -600], pose: 'thumb', hrot: -0.7, l1: 160, l2: 205 },
+// ---------- shots ----------
+// where the presenter stands: x = centre of his picture, y = its bottom edge, k = picture width / 1080
+const MP = {
+  s1: { x: 522, y: 1850, k: 0.85, fade: [1690, 1850] },
+  s2: { x: 500, y: 1640, k: 0.79, fade: [1450, 1630] },
+  s3: { x: 262, y: 1790, k: 0.63, fade: [1630, 1790] },
+  s4: { x: 556, y: 1960, k: 0.83, fade: [1700, 1860] },
+  s5: { x: 552, y: 1769, k: 0.622, fade: [1560, 1760] },
 };
-const gk = (t, side, name, dur) => { const G = GEST[name]; return { t0: t, tg: [G.t[0] * side, G.t[1]], pose: G.pose, hrot: (G.hrot || 0) * side, dur: dur || 0.42, l1: G.l1 || 238, l2: G.l2 || 222, wave: G.wave || 0 }; };
-const GR = [gk(0, 1, 'wave'), gk(1.75, 1, 'chest'), gk(2.95, 1, 'chest2'), gk(4.15, 1, 'shrug'), gk(4.95, 1, 'rest'),
-  gk(11.35, 1, 'shrug'), gk(13.5, 1, 'chest'), gk(14.3, 1, 'offer'),
-  gk(29.3, 1, 'rest'), gk(31.2, 1, 'pointPh'),
-  gk(44.25, 1, 'chest'), gk(45.65, 1, 'pointUp'), gk(48.3, 1, 'chest2'), gk(49.4, 1, 'thumbHi')];
-const GL = [gk(0, -1, 'rest'), gk(2.95, -1, 'chest2'), gk(4.15, -1, 'shrug'), gk(4.95, -1, 'rest'),
-  gk(11.35, -1, 'shrug'), gk(13.5, -1, 'rest'),
-  gk(29.3, -1, 'chest'), gk(31.2, -1, 'rest'),
-  gk(44.25, -1, 'rest'), gk(48.3, -1, 'chest2'), gk(49.4, -1, 'rest')];
-// face keys
-const FKS = [
-  [0, { smile: 0.75, brow: 0.4, browTilt: 0, lookX: 0, lookY: 0, turn: 0, shrug: 0 }],
-  [1.85, { smile: 0.35, brow: 0.5 }], [3.6, { brow: 0.85, browTilt: 0.1, smile: 0.25 }], [4.15, { shrug: 0.45 }], [4.9, { brow: 0.3, browTilt: 0, smile: 0.5, shrug: 0 }],
-  [11.3, { smile: 0.3, brow: 0.45, browTilt: 0.65, shrug: 0.45 }], [13.5, { smile: 0.7, brow: 0.4, browTilt: 0, shrug: 0 }], [14.3, { lookX: 0.55, turn: 0.22 }],
-  [29.3, { smile: 0.5, brow: 0.3, lookX: 0, turn: 0 }], [31.2, { smile: 0.6, lookX: 0.75, turn: 0.3, brow: 0.45 }], [32.6, { lookX: 0.1, turn: 0.08 }],
-  [44.2, { smile: 0.72, brow: 0.4, lookX: 0, turn: 0, lookY: 0 }], [45.65, { lookY: -0.45, lookX: 0.25 }], [46.5, { lookY: 0, lookX: 0 }], [48.3, { smile: 0.8 }], [49.45, { smile: 0.95, brow: 0.5 }],
-];
-function armAt(t, K) {
-  let i = 0; while (i + 1 < K.length && K[i + 1].t0 <= t) i++;
-  const cur = K[i], prev = K[Math.max(0, i - 1)]; const u = i === 0 ? 1 : ioS(clamp((t - cur.t0) / cur.dur));
-  let hrot = lerp(prev.hrot, cur.hrot, u); const wv = lerp(prev.wave, cur.wave, u); if (wv) hrot += wv * Math.sin(t * TAU * 2.3);
-  return { t: lerpPt(prev.tg, cur.tg, u), pose: u < 0.5 ? prev.pose : cur.pose, hrot, l1: lerp(prev.l1, cur.l1, u), l2: lerp(prev.l2, cur.l2, u), active: cur.pose !== 'relax' || u < 1 };
-}
-function faceAt(t) {
-  const out = {};
-  for (const p of ['smile', 'brow', 'browTilt', 'lookX', 'lookY', 'turn', 'shrug']) {
-    const ks = FKS.filter(k => k[1][p] !== undefined); let i = 0; while (i + 1 < ks.length && ks[i + 1][0] <= t) i++;
-    const cur = ks[i], prev = ks[Math.max(0, i - 1)]; const u = i === 0 ? 1 : ioS(clamp((t - cur[0]) / 0.45));
-    out[p] = lerp(prev[1][p], cur[1][p], u);
-  }
-  return out;
-}
-function presenter(g, t, o) {
-  const L = lip(t), en = energy(t), f = faceAt(t);
-  const aL = armAt(t, GL), aR = armAt(t, GR);
-  const beat = en * 16, wobx = wob(t, 0.6, 1) * 6;
-  const hand = (a, side) => ({ t: [a.t[0] + (a.active ? wob(t, 0.9, side + 3) * 6 : 0), a.t[1] - (a.active ? beat : 0) + (a.active ? wob(t, 0.7, side + 7) * 5 : 0)], pose: a.pose, hrot: a.hrot, l1: a.l1, l2: a.l2 });
-  drawPresenter(g, {
-    x: o.x, y: o.y, s: o.s, lean: wob(t, 0.18, 2) * 0.012 + (o.lean || 0), breath: 0.5 + 0.5 * Math.sin(t * 1.55), shrug: f.shrug,
-    head: { x: wobx + f.turn * 10, y: -en * 9 + Math.sin(t * 1.7) * 2, tilt: wob(t, 0.35, 4) * 0.035 + f.turn * 0.04 },
-    face: { o: L.o, w: L.w, smile: f.smile * (L.talking ? 0.55 : 1), brow: f.brow + en * 0.25, browTilt: f.browTilt, lookX: f.lookX + wob(t, 0.25, 9) * 0.12, lookY: f.lookY, turn: f.turn, blink: blinkAt(t, 3) },
-    L: hand(aL, -1), R: hand(aR, 1), rim: o.rim, rim2: o.rim2,
-  });
-}
+const man = (g, s, t, o = {}) => drawMan(g, s, t, { ...MP[s], ...o });
 
 // ---------------------------------- SHOT 1: hook ----------------------------------
 function shotHook(g, t) {
@@ -63,10 +16,10 @@ function shotHook(g, t) {
   goldTitle(g, '2027', 540, 760, 330, { weight: 900, alpha: 0.16 + 0.03 * Math.sin(t * 2), glowBlur: 60, ls: 18 });
   const fl = (i, x, y) => [x + Math.sin(t * 0.9 + i * 1.7) * 12, y + Math.cos(t * 1.1 + i) * 14];
   const items = [['card', 175, 760, COL.gold], ['car', 900, 690, COL.em2], ['bank', 165, 1120, '#7FB4FF'], ['bill', 905, 1080, COL.gold]];
-  items.forEach(([k, x, y, c], i) => { const [px, py] = fl(i, x, y); const pop = t > 3.0 && t < 3.6 ? 0.12 * Math.sin((t - 3) / 0.6 * PI) : 0; iconBadge(g, k, px, py, 0.92 + 0.05 * Math.sin(t * 2 + i) + pop, 1, c, Math.sin(t + i) * 0.06); });
+  items.forEach(([k, x, y, c], i) => { const [px, py] = fl(i, x, y); const pop = t > 3.0 && t < 3.6 ? 0.12 * Math.sin((t - 3) / 0.6 * PI) : 0; const inn = k === 'bill' ? outBack(seg(t, 1.98, 2.32), 2) : 1; if (inn > 0.01) iconBadge(g, k, px, py, (0.92 + 0.05 * Math.sin(t * 2 + i) + pop) * inn, 1, c, Math.sin(t + i) * 0.06); });   // the bill pops in when the waving hand has gone down
   const tags = [['บัตรเครดิต', '฿48,500', 250, 560], ['ผ่อนรถยนต์', '฿315,200', 830, 480], ['สินเชื่อส่วนบุคคล', '฿86,400', 215, 940], ['ผ่อนสินค้า', '฿18,000', 865, 905]];
   tags.forEach(([l, a, x, y], i) => { const [px, py] = fl(i + 5, x, y); amountTag(g, l, a, px, py, 0.82, 0.92); });
-  presenter(g, t, { x: 540, y: 1790, s: 1.27 });
+  man(g, 's1', t, { x: MP.s1.x + 26 * ioC(seg(t, 1.45, 2.3)), lights: [{ x: 120, y: 700, r: 900, col: COL.gold, a: 0.10 }, { x: 1000, y: 560, r: 900, col: COL.em2, a: 0.10 }] });
   g.restore();
   g.save(); g.font = MO(30, 700); g.letterSpacing = '9px'; g.textAlign = 'center'; g.fillStyle = COL.gold2; g.fillText('NEW YEAR 2027', 540, 236);
   g.font = MO(24, 600); g.letterSpacing = '7px'; g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillText('NEW FINANCIAL START', 540, 276); g.restore();
@@ -114,8 +67,13 @@ function shotPain(g, t) {
 }
 
 // ---------------------------------- SHOT 3: presenter + suction into the palm orb ----------------------------------
-const ORB = [912, 1165];
+// the orb floats above the open palm: palm position per frame in picture pixels (736 x 1024), written by presenter/palm_path.py (man_pts.js)
+function orbAt(t) {
+  const P = window.PALM_S2, k = 1080 * MP.s2.k / 736; if (!P) return [735, 1165];
+  const [px, py] = P[clamp(Math.round(t * 30) - manFirst('s2'), 0, P.length - 1)]; return [MP.s2.x + (px - 368) * k, MP.s2.y + (py - 1024) * k - 125];
+}
 function shotPresenter2(g, t) {
+  const ORB = orbAt(t);
   const u = t - 11.42;
   bgStudio(g, t, { sx: 520, sy: 900 });
   const suck = ioC(seg(t, 14.55, 15.6));
@@ -127,7 +85,8 @@ function shotPresenter2(g, t) {
   });
   ['฿9,850', '฿48,500', '฿86,400', '16%', '฿3,000', '฿2,000'].forEach((s, i) => { const a0 = i * 1.3 + u * 0.3; let x = 540 + Math.cos(a0) * 300, y = 760 + Math.sin(a0) * 380; x = lerp(x, ORB[0], suck); y = lerp(y, ORB[1], suck);
     txt(g, s, x, y, { size: 44 * (1 - suck * 0.7), weight: 800, fill: 'rgba(255,255,255,0.45)', fam: 'Kanit', alpha: 1 - seg(t, 15.3, 15.6) }); });
-  presenter(g, t, { x: lerp(540, 450, ioS(seg(t, 13.4, 14.3))), y: 1790, s: 1.24 });
+  const orbL = seg(t, 14.45, 14.95) * (0.85 + 0.15 * Math.sin(t * 12));
+  man(g, 's2', t, { lights: [{ x: ORB[0], y: ORB[1] + 40, r: 430 + suck * 160, col: COL.em2, a: 0.42 * orbL }] });
   // the orb rises from the open palm, swallows the bills, then flashes into the reveal
   const ca = seg(t, 14.45, 14.95);
   if (ca > 0) {
@@ -212,7 +171,7 @@ function shotPresenter3(g, t) {
   const k = lerp(0.93, 1.16, zk), cx = lerp(764, 716, zk), cy = lerp(880, 975, zk);
   const fr = t < 31.8 ? ['m_main', 432] : ['m_final', tmap(t, [[31.8, 34.6, 0, 84]])];
   phoneMock(g, cx, cy, k, gg => drawRec(gg, fr[0], fr[1], 390, 844));
-  presenter(g, t, { x: 300, y: 1800, s: 1.1 });
+  man(g, 's3', t, { lights: [{ x: cx, y: cy - 100, r: 760, col: COL.em2, a: 0.16 }] });
   const ba = seg(t, 32.65, 32.9); if (ba > 0) benefitChip(g, 'รู้ยอดหนี้ของตัวเอง', 560, 300, 0.95 * outBack(ba, 1.8), ba * (1 - seg(t, 34.0, 34.12)));
   smallNote(g, 'ภาพหน้าจอจากระบบเดโม · ข้อมูลจำลอง', cx, 410, 1);
 }
@@ -298,7 +257,10 @@ function shotCTA(g, t) {
   bgStudio(g, t, { sx: 540, sy: 900, bk: 1.1 });
   [[44.6, 200, 420, 31, COL.gold], [45.3, 880, 360, 37, COL.em2], [50.2, 220, 360, 41, COL.gold], [50.6, 860, 330, 43, COL.em2]].forEach(([t0, x, y, sd, c]) => firework(g, t, t0, x, y, sd, c, 240));
   const end = ioC(seg(t, 48.35, 48.95));
-  presenter(g, t, { x: 540, y: lerp(1840, 1880, end), s: lerp(1.15, 1.0, end) });
+  man(g, t < 48.35 ? 's4' : 's5', t, { lights: [{ x: 540, y: 480, r: 900, col: COL.gold, a: 0.12 }] });
+  // a gold light sweep hides the change of pose between the call to action and the end card
+  const sw = seg(t, 48.17, 48.62);
+  if (sw > 0 && sw < 1) { const a = Math.sin(sw * PI), sx = lerp(-700, 1780, ioS(sw)); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = lg(g, sx - 520, 0, sx + 520, 260, [[0, 'rgba(255,214,120,0)'], [0.5, `rgba(255,232,176,${0.85 * a})`], [1, 'rgba(255,214,120,0)']]); g.fillRect(0, 0, W, H); g.fillStyle = `rgba(255,240,205,${0.5 * Math.max(0, 1 - Math.abs(t - 48.35) / 0.12)})`; g.fillRect(0, 0, W, H); g.restore(); }
   // headline (L21-L22)
   const ha = seg(t, 44.45, 44.75) * (1 - seg(t, 48.3, 48.55));
   if (ha > 0) { g.save(); g.globalAlpha = ha; txt(g, 'สนใจระบบนี้?', 540, 300, { size: 74, weight: 800, fill: '#FFFFFF', fam: 'Kanit' });
@@ -316,6 +278,7 @@ function shotCTA(g, t) {
   // end card
   const ea = seg(t, 48.55, 48.95);
   if (ea > 0) {
+    g.save(); g.translate(0, -54);                       // the block sits a little higher so the presenter's hands stay clear of the subtitle
     g.save(); g.globalAlpha = ea;
     txt(g, 'เริ่มต้นปีใหม่', 540, 300, { size: 84, weight: 800, fam: 'Kanit', grad: [[0, '#FFF3C4'], [0.6, '#FFD45A'], [1, '#E9A21C']], shadow: 'rgba(242,193,78,0.45)', shadowBlur: 30, shadowY: 0 });
     txt(g, 'ด้วยแผนจัดการหนี้ที่ชัดเจน', 540, 396, { size: 56, weight: 700, fill: '#FFFFFF', fam: 'Kanit' });
@@ -327,6 +290,7 @@ function shotCTA(g, t) {
     const sf = seg(t, 49.6, 50.1);
     if (sf > 0) { g.save(); g.globalAlpha = sf; g.font = MO(30, 700); g.letterSpacing = '12px'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillText('SMARTFLOW SYSTEMS', 546, 858);
       g.fillStyle = lg(g, 380, 0, 700, 0, [[0, rgba(COL.gold, 0)], [0.5, rgba(COL.gold, 0.9)], [1, rgba(COL.gold, 0)]]); g.fillRect(380, 880, 320, 2); g.restore(); }
+    g.restore();
   }
 }
 

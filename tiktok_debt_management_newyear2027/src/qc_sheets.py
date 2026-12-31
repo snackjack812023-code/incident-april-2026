@@ -34,5 +34,5 @@ def sheet(ts_, cols, tw, name, crop=None, lab=None):
 
 sheet(contact, 8, 250, 'contact_sheet_32.jpg')
 sheet(price, 3, 540, 'price_check_580_50_290.jpg', crop=(80, 600, 1000, 1420), lab=['39.0s ราคาปกติ 580 บาท', '40.3s ขีดฆ่า + ลด 50%', '42.6s ราคาพิเศษ 290 บาท'])
-sheet(lips, 14, 140, 'lipsync_line2_2.0-4.7s.jpg', crop=(400, 760, 680, 1100))
+sheet(lips, 14, 140, 'lipsync_line2_2.0-4.7s.jpg', crop=(363, 770, 683, 1130))
 sheet(subt, 3, 520, 'subtitles_33_cues.jpg', crop=(40, 1340, 1040, 1560), lab=[f"{c['t0']:.1f}s" for c in cues])

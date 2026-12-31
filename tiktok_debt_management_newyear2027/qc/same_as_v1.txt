@@ -1,0 +1,3 @@
+frames in both files 1596
+frames outside the presenter scenes 907: lowest similarity 49.2 dB at 11.37s, median 99.0 dB
+audio identical: True
