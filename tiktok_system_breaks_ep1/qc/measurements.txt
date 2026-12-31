@@ -1,0 +1,32 @@
+# Measurements on the final file: SystemCrash_EP1_Rewind_Before_Deadline_1080x1920.mp4
+## ffprobe
+stream|index=0|codec_name=h264|profile=High|width=1080|height=1920|pix_fmt=yuv420p|level=41|r_frame_rate=30/1|duration=40.000000|bit_rate=12779957|nb_frames=1200
+stream|index=1|codec_name=aac|profile=LC|sample_rate=48000|channels=2|r_frame_rate=0/0|duration=40.000000|bit_rate=260218|nb_frames=1876
+format|duration=40.000000|size=65246639|bit_rate=13049327
+
+## blackdetect (d=0.03, pix_th=0.10)
+no black segments
+
+## freezedetect (n=0.0015, d=0.6)
+no frozen segments
+
+## silencedetect (-50 dB, >= 0.3 s)
+no silent segments
+## press -> freeze -> rewind -> 7 days ago (RMS per 50 ms, dBFS): press 8.63, rewind 8.93, arrive 10.19, "7 วันก่อน..." starts 10.26
+8.48:-23 8.53:-25 8.58:-23 8.63:-23 8.68:-25 8.73:-27 8.78:-26 8.83:-24 8.88:-25 8.93:-23 8.98:-21 9.03:-21 9.08:-20 9.13:-21 9.18:-21 9.23:-20 9.28:-20 9.33:-20 9.38:-20 9.43:-19 9.48:-18 9.53:-19 9.58:-20 9.63:-19 9.68:-18 9.73:-18 9.78:-18 9.83:-16 9.88:-18 9.93:-16 9.98:-18 10.03:-18 10.08:-18 10.13:-17 10.18:-23 10.23:-21 10.28:-10 10.33:-18
+
+## the sip pause: boss ends 31.92, sip 31.96, deadpan 32.04, next voice 32.52
+31.82:-16 31.87:-20 31.92:-36 31.97:-44 32.02:-32 32.07:-26 32.12:-24 32.17:-26 32.22:-31 32.27:-42 32.32:-38 32.37:-33 32.42:-29 32.47:-34 32.52:-9 32.57:-7
+
+## ending hold: end card in at 38.30 (fully in 38.65), last voice ends 38.80, video ends 40.00 -> card on screen 1.70 s, after the last voice 1.20 s
+
+## EBU R128 (integrated loudness, loudness range, true peak)
+    I:         -14.1 LUFS
+    LRA:         3.3 LU
+    Peak:       -2.1 dBFS
+
+## speech-to-bed per VO line (dB; VO level minus music+SFX+room tone under it, as mixed; broadband, then the 300 Hz-4 kHz speech band)
+B1:11.9 E1:14.3 E2:16.5 H1:10.6 H2:13.8 H3:11.2 H4:10.3 N1:15.2 N2:22.5 N3:25.7 N4:24.9 N5:24.6 N6:22.3 N7:24.2 N8:22.7 N9:25.1 N10:22.1 N11:16.2 N12:23.6 N13:15.9 N14:17.4 N15:17.9 N16:17.0 N17:15.4 N18:14.2 N19:13.7 E3:18.2 E4:21.7 B2:23.4 B3:23.9 B4:17.1 N20:30.4 N21:28.5 N22:27.3 N23:24.2 N24:13.0 N25:20.2
+min speech-to-bed 10.3 dB at H4
+speech band: B1:19.0 E1:20.2 E2:22.1 H1:13.9 H2:15.5 H3:18.8 H4:16.8 N1:24.2 N2:23.3 N3:27.9 N4:25.8 N5:25.2 N6:23.6 N7:22.7 N8:21.7 N9:26.6 N10:22.6 N11:23.6 N12:29.1 N13:20.7 N14:22.3 N15:21.7 N16:20.1 N17:18.2 N18:19.1 N19:16.1 E3:26.3 E4:29.3 B2:29.3 B3:32.6 B4:28.1 N20:30.8 N21:30.6 N22:28.7 N23:25.5 N24:19.2 N25:27.5
+min speech-band speech-to-bed 13.9 dB at H1

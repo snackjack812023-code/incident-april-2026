@@ -1,0 +1,19 @@
+frames 1596  shots 8  median change 0.94  p99 22.43
+largest 15 frame-to-frame changes (gray level 0-255, mean abs):
+  1453->1454  t= 48.47s  change  67.2  inside shot
+  1452->1453  t= 48.43s  change  62.7  inside shot
+   342-> 343  t= 11.43s  change  56.9  at shot cut
+  1449->1450  t= 48.33s  change  43.3  inside shot
+   882-> 883  t= 29.43s  change  41.7  at shot cut
+  1454->1455  t= 48.50s  change  39.0  inside shot
+  1329->1330  t= 44.33s  change  38.8  at shot cut
+  1023->1024  t= 34.13s  change  36.9  at shot cut
+  1451->1452  t= 48.40s  change  34.8  inside shot
+   151-> 152  t=  5.07s  change  32.6  at shot cut
+  1448->1449  t= 48.30s  change  31.7  inside shot
+  1450->1451  t= 48.37s  change  31.0  inside shot
+  1447->1448  t= 48.27s  change  29.2  inside shot
+   470-> 471  t= 15.70s  change  24.1  at shot cut
+   469-> 470  t= 15.67s  change  23.8  inside shot
+largest change inside a shot: 1453->1454 t=48.47s change 67.2
+frames with almost no change (<0.05): 0
