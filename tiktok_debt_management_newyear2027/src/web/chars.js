@@ -121,14 +121,14 @@ function prEye(g, x, y, side, open, smile, lookX, lookY) {
   }
   g.restore();
 }
-function prBrow(g, x, y, side, raise, tilt) {
+function prBrow(g, x, y, side, raise, tilt, clean) {
   const ry = y - raise * 8, inner = tilt * 6;            // tilt>0 = worried (inner end up)
   g.save(); g.fillStyle = PR.brow; g.beginPath();
   const P_ = (px, py) => [x + px * side, ry + py];
   const pts = [P_(-24, 3 - inner), P_(-26, -7 - inner), P_(0, -15 - inner * 0.5), P_(26, -15), P_(42, -6), P_(26, -8), P_(0, -5 - inner * 0.5)];
   g.moveTo(...pts[0]); curve(g, pts, true, 0.35); g.fill();
   g.globalAlpha = 0.35; g.strokeStyle = PR.brow; g.lineWidth = 1.4;
-  for (let k = 0; k < 6; k++) { const u = k / 5; const a = P_(-20 + u * 52, -4 - inner * (1 - u)); g.beginPath(); g.moveTo(a[0], a[1] + 3); g.lineTo(a[0] + 6 * side, a[1] - 5); g.stroke(); }
+  if (!clean) for (let k = 0; k < 6; k++) { const u = k / 5; const a = P_(-20 + u * 52, -4 - inner * (1 - u)); g.beginPath(); g.moveTo(a[0], a[1] + 3); g.lineTo(a[0] + 6 * side, a[1] - 5); g.stroke(); }
   g.restore();
 }
 function prMouth(g, x, y, o, w, smile) {
@@ -191,8 +191,8 @@ function prHead(g, f, rim = PR.tie, rim2 = PR.gold) {
   g.save(); g.beginPath(); g.rect(-175, -200, 120, 400); g.clip(); g.beginPath(); curve(g, pts, true, 0.5); g.strokeStyle = rgba(rim2, 0.3); g.stroke(); g.restore();
   g.restore();
   // brows
-  prBrow(g, -42 + tx, -30, -1, f.brow || 0, f.browTilt || 0);
-  prBrow(g, 42 + tx, -30, 1, (f.brow || 0) + (f.browR || 0), f.browTilt || 0);
+  prBrow(g, -42 + tx, -30, -1, f.brow || 0, f.browTilt || 0, f.clean);
+  prBrow(g, 42 + tx, -30, 1, (f.brow || 0) + (f.browR || 0), f.browTilt || 0, f.clean);
   // eyes
   const open = clamp((f.eye ?? 1) * (1 - (f.blink || 0)));
   prEye(g, -41 + tx, 2, -1, open, sm, f.lookX || 0, f.lookY || 0);
@@ -220,8 +220,8 @@ function prHead(g, f, rim = PR.tie, rim2 = PR.gold) {
   g.fillStyle = rg(g, -30, -175, 4, 90, [[0, rgba(PR.hairG, 0.45)], [1, rgba(PR.hairG, 0)]]); g.fillRect(-140, -260, 280, 200);
   g.globalCompositeOperation = 'source-over';
   g.strokeStyle = 'rgba(120,135,170,0.20)'; g.lineWidth = 2;
-  for (let k = 0; k < 9; k++) { const x0 = -84 + k * 20; g.beginPath(); g.moveTo(x0 + 34, -186 + Math.abs(k - 4) * 4); g.quadraticCurveTo(x0 + 6, -160, x0 - 10, -118 + Math.abs(k - 4) * 2); g.stroke(); }
-  g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(52, -108); g.quadraticCurveTo(60, -152, 46, -194); g.stroke();   // side part
+  for (let k = 0; k < 9; k++) { const x0 = -84 + k * 20; g.beginPath(); g.moveTo(x0 + 34, -186 + Math.abs(k - 4) * 4); if (f.clean && k > 4) g.quadraticCurveTo(x0 + 14, -166, x0 + 6, -140 + (k - 5) * 6); else g.quadraticCurveTo(x0 + 6, -160, x0 - 10, -118 + Math.abs(k - 4) * 2); g.stroke(); }
+  g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(f.clean ? 58 : 52, f.clean ? -138 : -108); g.quadraticCurveTo(60, f.clean ? -164 : -152, 46, -194); g.stroke();   // side part
   // rim on hair
   g.globalCompositeOperation = 'lighter'; g.fillStyle = lg(g, 96, 0, 118, 0, [[0, rgba(rim, 0)], [1, rgba(rim, 0.4)]]); g.fillRect(90, -230, 40, 250); g.globalCompositeOperation = 'source-over';
   g.restore();
@@ -263,6 +263,7 @@ function drawPresenter(g, o) {
   // tie blade + knot
   g.fillStyle = lg(g, -30, 0, 30, 0, [[0, PR.tieD], [0.45, PR.tie], [0.6, PR.tieL], [1, PR.tieD]]);
   g.beginPath(); g.moveTo(-14, -534 - br); g.lineTo(14, -534 - br); g.lineTo(27, -300); g.lineTo(22, -150); g.lineTo(-22, -150); g.lineTo(-27, -300); g.closePath(); g.fill();
+  if (o.clean) g.clip();   // the still cover keeps the stripes inside the tie
   g.strokeStyle = 'rgba(6,60,44,0.55)'; g.lineWidth = 5; for (let k = 0; k < 9; k++) { const y0 = -520 + k * 44; g.beginPath(); g.moveTo(-30, y0); g.lineTo(30, y0 - 26); g.stroke(); }
   g.fillStyle = lg(g, -20, 0, 20, 0, [[0, PR.goldD], [0.5, PR.goldL], [1, PR.goldD]]); rr(g, -26, -402, 52, 7, 3); g.fill();   // tie bar
   g.restore();
@@ -283,16 +284,18 @@ function drawPresenter(g, o) {
     g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(s * 94, -526 - br); g.lineTo(s * 116, -508); g.stroke();
   }
   // pocket + pocket square + pin + button
+  if (!o.clean) {   // on the still cover the product label sits here
   g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(112, -318); g.lineTo(188, -326); g.stroke();
   g.fillStyle = lg(g, 120, -350, 180, -320, [[0, '#FFFFFF'], [1, '#DDE3EC']]); g.beginPath(); g.moveTo(124, -320); g.lineTo(136, -346); g.lineTo(150, -326); g.lineTo(164, -350); g.lineTo(180, -326); g.closePath(); g.fill();
   g.fillStyle = PR.gold; g.beginPath(); g.moveTo(150, -326); g.lineTo(164, -350); g.lineTo(170, -334); g.closePath(); g.fill();
+  }
   g.fillStyle = rg(g, -118, -434, 1, 9, [[0, PR.goldL], [1, PR.goldD]]); circ(g, -116, -432, 7); g.fill();
   g.fillStyle = rg(g, -2, -146, 1, 11, [[0, '#2A3F70'], [1, '#08102A']]); circ(g, 0, -142, 9); g.fill();
   g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-6, -130); g.quadraticCurveTo(-40, -40, -110, 80); g.moveTo(6, -130); g.quadraticCurveTo(40, -40, 110, 80); g.stroke();
   // ---- head ----
   g.save(); g.translate(hx, -748 + hy - br * 0.8); g.rotate((o.head && o.head.tilt) || 0);
   // jaw shadow on neck
-  g.fillStyle = rg(g, 0, 140, 4, 60, [[0, 'rgba(70,30,18,0.45)'], [1, 'rgba(70,30,18,0)']]); g.fillRect(-70, 104, 140, 80);
+  g.fillStyle = rg(g, 0, 140, 4, 60, [[0, 'rgba(70,30,18,0.45)'], [1, 'rgba(70,30,18,0)']]); g.fillRect(-70, 104, 140, o.clean ? 100 : 80);
   prHead(g, o.face || {}, rim, rim2);
   g.restore();
   // ---- arms ----

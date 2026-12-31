@@ -36,6 +36,13 @@ node test_demo.js demo/index.html out/demo_test   # ทดสอบเว็บ�
 
 ดูภาพเฉพาะบางวินาที: `node render.js web/index.html 30 --stills out/stills 12.3,40.3` → `out/stills/f_012.30.png`
 
+## หน้าปก TikTok
+
+```bash
+node render.js web/cover.html 30 --stills out/cover 0,10   # 0 = คำถามอย่างเดียว, 10 = มีราคาโปรปีใหม่ (ใช้ภาพ rec/m_final/00083.jpg)
+python3 export_cover.py                                    # → out/cover_final/*.jpg (1080x1920)
+```
+
 ## ไฟล์หลัก
 
 | ไฟล์ | หน้าที่ |
@@ -43,6 +50,7 @@ node test_demo.js demo/index.html out/demo_test   # ทดสอบเว็บ�
 | `web/shots.js` | ทั้ง 8 ช็อต: เวลา กล้อง ท่าทางผู้นำเสนอ กราฟิก ราคา |
 | `web/chars.js` | ผู้นำเสนอ (หัว ตา ปาก แขน มือ) |
 | `web/ui.js` | ซับ, การ์ด, ไอคอน, กรอบโทรศัพท์/โน้ตบุ๊ก, พลุ, ช่องคอมเมนต์ |
+| `web/cover.html`, `web/cover.js` | หน้าปก TikTok 2 แบบ (ตัวเลือก `clean` ใน `chars.js` ใช้กับหน้าปกเท่านั้น) |
 | `web/lib.js`, `web/main.js` | ฟังก์ชันวาดพื้นฐาน, ลำดับการวาดแต่ละเฟรม |
 | `audio/music.py`, `audio/sfx.py`, `audio/mix.py` | ดนตรี, เอฟเฟกต์, มิกซ์และมาสเตอร์ |
 | `render.js` | เปิดหน้าเว็บแบบ headless แล้วส่งเฟรมเข้า ffmpeg (H.264 CRF 17) |
